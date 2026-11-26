@@ -11,10 +11,7 @@ function parts(value) {
   }
 }
 
-/**
- * "Select date & time": one chip per day, then a pill per show on that day.
- * events must be sorted by date (ascending).
- */
+
 export default function ShowPicker({ events, selectedId, onSelect }) {
   const days = []
   for (const e of events) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useSiteContent } from './SiteContentProvider.jsx'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -55,6 +56,7 @@ function StickerShape({ s }) {
 }
 
 export default function Footer() {
+  const { footer: f } = useSiteContent()
   const footerRef = useRef(null)
   const pileRef = useRef(null)
   const stickerRefs = useRef([])
@@ -126,19 +128,15 @@ export default function Footer() {
     <footer
       ref={footerRef}
       className="relative flex min-h-screen w-full flex-col overflow-hidden border-t border-black/10 px-6 py-10 md:px-14 md:py-14"
-      style={{ background: 'linear-gradient(160deg, #FFB627 0%, #FF6B5B 100%)' }}
+      style={{ background: `linear-gradient(160deg, ${f.bgFrom} 0%, ${f.bgTo} 100%)` }}
     >
       {/* Top row: heading + email signup */}
       <div className="flex flex-col justify-between gap-10 md:flex-row md:items-start">
         <div className="max-w-xl">
-          <h2 className="font-display text-5xl font-black leading-[0.95] tracking-tight text-white md:text-7xl drop-shadow-md">
-            QPIE Digital
-            <br />
-            is here
+          <h2 className="whitespace-pre-line font-display text-5xl font-black leading-[0.95] tracking-tight text-white md:text-7xl drop-shadow-md">
+            {f.heading}
           </h2>
-          <p className="mt-5 text-lg text-white/80 md:text-xl">
-            Sign up to hear what&apos;s next before anyone else.
-          </p>
+          <p className="mt-5 text-lg text-white/80 md:text-xl">{f.subheading}</p>
         </div>
 
         <div className="w-full max-w-xl">
@@ -152,7 +150,7 @@ export default function Footer() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              placeholder={f.placeholder}
               className="w-full rounded-2xl bg-white px-6 py-5 text-base text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-white/70 transition-all"
             />
             <button
@@ -200,9 +198,15 @@ export default function Footer() {
 
       {/* Bottom row */}
       <div className="relative z-10 mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/20 pt-6 text-sm text-white/70 md:flex-row md:items-center">
-        <p>Proudly presented by QPIE Digital</p>
-        <p className="hover:text-white transition-colors cursor-pointer">Follow us on Instagram</p>
-        <p className="text-white/50">© 2026 QPIE. All rights reserved.</p>
+        <p>{f.presentedBy}</p>
+        {f.socialUrl ? (
+          <a href={f.socialUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+            {f.socialLabel}
+          </a>
+        ) : (
+          <p className="hover:text-white transition-colors cursor-pointer">{f.socialLabel}</p>
+        )}
+        <p className="text-white/50">{f.copyright}</p>
       </div>
     </footer>
   )

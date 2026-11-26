@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import MediaUploader from './MediaUploader.jsx'
 import { formatBytes, formatDuration, thumbUrl } from '../../lib/media.js'
 
-/** Modal: choose an already-uploaded file (or upload a new one) for an event's poster / video. */
+
 export default function MediaPicker({ kind = 'image', onSelect, onClose }) {
   const [items, setItems] = useState([])
   const [folders, setFolders] = useState([])

@@ -7,10 +7,7 @@ const field =
   'w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800 placeholder-zinc-400 outline-none transition-all focus:border-[#FF6B5B] focus:bg-white focus:ring-2 focus:ring-[#FF6B5B]/20'
 const labelClass = 'text-xs font-semibold text-zinc-500'
 
-/**
- * Upload form: file + name + folder. `kind` limits the file picker ('image' | 'video' | 'all').
- * `folders` = existing folder names (suggestions; typing a new name creates it).
- */
+
 export default function MediaUploader({ folders = [], kind = 'all', defaultFolder = '', onUploaded }) {
   const fileRef = useRef(null)
   const [file, setFile] = useState(null)

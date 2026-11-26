@@ -14,10 +14,7 @@ function Legend({ className, label }) {
   )
 }
 
-/**
- * Pick exact seats. `taken` = unavailable seat names, `selected` = this user's picks.
- * Row letters on the left, an aisle down the middle, stage bar on top.
- */
+
 export default function SeatPicker({ total, taken, selected, max, onToggle }) {
   const rows = seatRows(total)
   const takenSet = new Set(taken)

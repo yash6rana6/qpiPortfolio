@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -36,8 +37,9 @@ export default function Hero() {
 
   // Data Saver / slow connection: skip the (very large) background video and keep the poster image.
   useEffect(() => {
-    const conn = navigator.connection
-    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) setVideoFailed(true);
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")))
+      setVideoFailed(true);
   }, []);
 
   const handleVideoError = () => {
@@ -209,9 +211,11 @@ export default function Hero() {
               }`}
             />
           </p>
-          <button className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FF2A85] px-6 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_0_20px_rgba(255,42,133,0.4)] transition-all duration-300 hover:scale-105 hover:bg-[#ff4093] hover:shadow-[0_0_30px_rgba(255,42,133,0.7)] active:scale-95">
-            ABOUT US <span>↗</span>
-          </button>
+          <Link href="/about">  
+            <button className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FF2A85] px-6 py-3.5 text-sm font-bold tracking-wide text-white shadow-[0_0_20px_rgba(255,42,133,0.4)] transition-all duration-300 hover:scale-105 hover:bg-[#ff4093] hover:shadow-[0_0_30px_rgba(255,42,133,0.7)] active:scale-95">
+              ABOUT US <span>↗</span>
+            </button>
+          </Link>
         </div>
       </div>
     </section>

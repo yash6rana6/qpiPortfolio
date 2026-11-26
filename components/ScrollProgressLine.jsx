@@ -6,8 +6,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// A single wavy path, reused for both the faint background track and the
-// coral line that "draws" itself in as the whole page scrolls.
 const CURVE_PATH = 'M20 0 C 2 120, 38 220, 20 340 S 2 560, 20 680 S 38 900, 20 1020 S 2 1160, 20 1280'
 
 export default function ScrollProgressLine() {

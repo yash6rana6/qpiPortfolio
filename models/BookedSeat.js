@@ -1,10 +1,6 @@
 import mongoose from 'mongoose'
 
-/**
- * One document per SOLD seat. The unique index on (event, seatId) is the final,
- * database-level guarantee that a seat can never be sold twice — even if Redis
- * is flushed, restarted or buggy.
- */
+
 const BookedSeatSchema = new mongoose.Schema(
   {
     event: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true },

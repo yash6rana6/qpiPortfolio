@@ -1,9 +1,3 @@
-# Local Redis with disk persistence (AOF)
-# Holds + booked seats survive Redis/container restart.
-#
-# Start:
-#   docker compose up -d redis
-
 services:
   redis:
     image: redis:7-alpine

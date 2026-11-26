@@ -7,6 +7,7 @@ import LucknowNews from '../components/LucknowNews.jsx'
 import Hero from '../components/Hero.jsx'
 import Gallery from '../components/Gallery.jsx'
 import RecentEvents from '../components/RecentEvents.jsx'
+import LifeAtQpie from '../components/LifeAtQpie.jsx'
 import Footer from '../components/Footer.jsx'
 
 export default function Home() {
@@ -39,12 +40,13 @@ export default function Home() {
     <main className="min-h-screen bg-sand text-ink">
       {loading && <Preloader onComplete={() => setLoading(false)} />}
       <Navbar tone={tone} />
-      <div ref={newsRef}>
+      {/* <div ref={newsRef}>
         <LucknowNews ready={!loading} />
-      </div>
+      </div> */}
       <Hero />
       <Gallery />
       <RecentEvents />
+      <LifeAtQpie />
       <Footer />
     </main>
   )

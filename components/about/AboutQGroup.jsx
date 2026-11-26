@@ -4,10 +4,14 @@ import SectionHeading from '../ui/SectionHeading.jsx'
 import Reveal from '../ui/Reveal.jsx'
 import ParallaxImage from '../ui/ParallaxImage.jsx'
 import { initials } from '../../lib/utils.js'
-import { QGROUP } from '../../lib/siteConfig.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 export default function AboutQGroup() {
-  const { eyebrow, title, lines, cmd } = QGROUP
+  const { about } = useSiteContent()
+  const eyebrow = about.qgEyebrow
+  const title = about.qgTitle
+  const lines = about.qgLines
+  const cmd = { name: about.qgName, role: about.qgRole, photo: about.qgPhoto }
 
   const fallback = (
     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-coral to-vice-pink font-display text-6xl font-black text-white">

@@ -1,11 +1,4 @@
-/**
- * Proves the seat engine under load. Needs only Redis (no Mongo, no Next).
- *   npm run test:concurrency
- *
- * 1) 1000 users fight for the SAME seat      -> exactly 1 winner, 999 clean "taken"
- * 2) 1000 users grab random overlapping sets -> no seat ever has two owners
- * 3) release / expiry / markBooked behave
- */
+
 require('dotenv').config({ path: '.env.local' })
 const Redis = require('ioredis')
 const { createSeatStore } = require('../lib/seatCore.cjs')

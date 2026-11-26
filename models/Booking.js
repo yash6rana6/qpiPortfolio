@@ -6,18 +6,10 @@ const BookingSchema = new mongoose.Schema(
     event: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true, index: true },
 
     seats: { type: Number, required: true, min: 1 },
-    seatNumbers: { type: [String], default: [] }, // chosen seats, e.g. ['A1','A2']
-    // Snapshot at booking time — event price can change later, receipts shouldn't.
+    seatNumbers: { type: [String], default: [] }, 
     pricePerSeat: { type: Number, required: true, min: 0 },
     amount: { type: Number, required: true, min: 0 },
 
-    // created    -> seats held (Redis), waiting for payment
-    // processing -> payment verified, writing seats (short-lived claim)
-    // paid       -> ticket issued
-    // expired    -> hold ran out / checkout closed (a late payment is still honoured if the seats are free)
-    // failed     -> paid but the seats were lost; refund queued
-    // refunding  -> a cancel/refund is in flight (claimed so it can't run twice)
-    // refunded   -> refund issued (also used for cancelled tickets; see cancelledBy)
     status: {
       type: String,
       enum: ['created', 'processing', 'paid', 'expired', 'failed', 'refunding', 'refunded'],
@@ -26,7 +18,6 @@ const BookingSchema = new mongoose.Schema(
     },
     bookingCode: { type: String, unique: true, sparse: true },
 
-    // Set once this booking's seats were subtracted from Event.availableSeats (so a retry can't subtract twice).
     seatsCounted: { type: Boolean, default: false },
 
     holdId: String,

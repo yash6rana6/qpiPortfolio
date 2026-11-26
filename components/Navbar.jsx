@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "./AuthProvider.jsx";
-import { NAV_LINKS } from "../lib/siteConfig.js";
+import { useSiteContent } from "./SiteContentProvider.jsx";
 import { cn } from "../lib/utils.js";
 
 // overlay: floats over the dark hero · solid: light bar for sand pages (About, Events)
@@ -26,6 +26,8 @@ const TONES = {
 
 export default function Navbar({ tone = "overlay" }) {
   const t = TONES[tone] || TONES.overlay;
+  const { nav } = useSiteContent();
+  const navLinks = nav.links.filter((l) => l.show && l.label && l.href);
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,7 +54,7 @@ export default function Navbar({ tone = "overlay" }) {
     >
       <Link href="/" className="flex items-center gap-2">
         <Image
-          src="/logoff.svg"
+          src="/white_logo.svg"
           alt="QPIE Logo"
           width={200}
           height={64}
@@ -61,7 +63,7 @@ export default function Navbar({ tone = "overlay" }) {
         />
       </Link>
       <nav className="flex items-center gap-6">
-        {NAV_LINKS.map((link) => (
+        {navLinks.map((link) => (
           <Link
             key={link.href}
             href={link.href}
@@ -100,10 +102,10 @@ export default function Navbar({ tone = "overlay" }) {
         )}
 
         <Link
-          href="/events"
+          href={nav.ctaHref || "/events"}
           className="rounded-full bg-coral px-5 py-2 text-sm font-medium text-white shadow-glow-coral transition-transform duration-300 ease-spring hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          Book My Show
+          {nav.ctaLabel}
         </Link>
 
         <button
@@ -134,7 +136,7 @@ export default function Navbar({ tone = "overlay" }) {
           )}
         >
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

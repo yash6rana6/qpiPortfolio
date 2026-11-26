@@ -203,6 +203,9 @@ export default function AdminPage() {
           <Link href="/admin/media" className="rounded-xl bg-[#FF6B5B] px-5 py-2.5 text-sm font-bold text-white">
             Media library
           </Link>
+          <Link href="/admin/site" className="rounded-xl bg-[#4169E1] px-5 py-2.5 text-sm font-bold text-white">
+            Site content
+          </Link>
           <Link href="/admin/scan" className="rounded-xl border border-zinc-300 px-5 py-2.5 text-sm font-bold text-zinc-800">
             Check-in scanner
           </Link>

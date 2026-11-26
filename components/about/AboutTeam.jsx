@@ -4,13 +4,15 @@ import SectionHeading from '../ui/SectionHeading.jsx'
 import Reveal from '../ui/Reveal.jsx'
 import TeamCard from './TeamCard.jsx'
 import { CrawlAnchor } from '../ui/CrawlStage.jsx'
-import { TEAM } from '../../lib/siteConfig.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 export default function AboutTeam() {
+  const { about } = useSiteContent()
+  const TEAM = about.team.map((m, i) => ({ ...m, id: `member-${i}` }))
   return (
     <section className="relative px-6 py-28 md:px-16 md:py-36">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading tone="plum" eyebrow="The people" title="Meet the team" />
+        <SectionHeading tone="plum" eyebrow={about.teamEyebrow} title={about.teamTitle} />
 
         <CrawlAnchor
           as={Reveal}

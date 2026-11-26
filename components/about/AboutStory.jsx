@@ -6,7 +6,7 @@ import CountUp from '../ui/CountUp.jsx'
 import Marquee from '../ui/Marquee.jsx'
 import { CrawlAnchor } from '../ui/CrawlStage.jsx'
 import { useEvents } from '../../lib/hooks.js'
-import { MARQUEE_ITEMS } from '../../lib/siteConfig.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 function Stat({ value, label }) {
   return (
@@ -18,6 +18,7 @@ function Stat({ value, label }) {
 }
 
 export default function AboutStory() {
+  const { about } = useSiteContent()
   // Live numbers straight from the DB — nothing hard-coded.
   const { events } = useEvents({ slim: true })
   const seats = events.reduce((sum, e) => sum + (e.totalSeats || 0), 0)
@@ -26,7 +27,7 @@ export default function AboutStory() {
   return (
     <>
       <div className="relative -rotate-1 scale-x-105 bg-coral py-4 font-display text-xl font-black uppercase tracking-wide text-white md:text-3xl">
-        <Marquee items={MARQUEE_ITEMS} />
+        <Marquee items={about.marquee} />
       </div>
 
       <section className="relative px-6 py-28 md:px-16 md:py-36">
@@ -35,18 +36,16 @@ export default function AboutStory() {
             className="lg:col-span-5"
             align="left"
             tone="plum"
-            eyebrow="Why QPIE"
-            title="Shows deserve better than ten open tabs"
+            eyebrow={about.whyEyebrow}
+            title={about.whyTitle}
           />
 
           <div className="space-y-6 lg:col-span-7 lg:pt-16">
             <Reveal as="p" className="text-xl leading-relaxed text-plum/80 md:text-2xl">
-              Finding a good show, checking if seats are left, paying and keeping the ticket safe — it
-              shouldn&apos;t take half an evening.
+              {about.whyP1}
             </Reveal>
             <Reveal as="p" delay={0.1} className="text-lg leading-relaxed text-plum/80">
-              QPIE puts discovery and booking in one place: organizers publish an event, fans pick their
-              seats, and the ticket lands in their account the moment payment is verified.
+              {about.whyP2}
             </Reveal>
           </div>
         </div>

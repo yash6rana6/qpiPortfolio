@@ -1,11 +1,4 @@
-/**
- * One-time (safe to re-run): copies every PAID booking's named seats into the
- * BookedSeat collection, which is the source of truth now, and clears the Redis
- * "warm" markers so Redis rebuilds from it. Without this, seats sold before the
- * switch would show as free.
- *
- *   node scripts/migrate-booked-seats.js
- */
+
 require('dotenv').config({ path: '.env.local' })
 const mongoose = require('mongoose')
 const Redis = require('ioredis')

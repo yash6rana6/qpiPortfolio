@@ -1,6 +1,4 @@
-// PM2 config: `pm2 start ecosystem.config.js`
-// Cluster mode = ek instance per process, sab 127.0.0.1:3000 share karte hain (nginx iske aage hai).
-// Worker (BullMQ) har instance mein chalta hai; jobs/sweeper dedupe hote hain, to safe hai.
+
 module.exports = {
   apps: [
     {

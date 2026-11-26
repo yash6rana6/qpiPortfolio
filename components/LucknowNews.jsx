@@ -170,6 +170,7 @@ function Arrow({ dir, visible, onClick }) {
 export default function LucknowNews({ ready = true }) {
   const [items, setItems] = useState(null) // null = loading, [] = nothing to show
   const [edge, setEdge] = useState({ start: true, end: false })
+  const [paused, setPaused] = useState(false)
   const rootRef = useRef(null)
   const scrollerRef = useRef(null)
 
@@ -184,8 +185,7 @@ export default function LucknowNews({ ready = true }) {
     return () => ctrl.abort()
   }, [])
 
-  // The Hero below is pinned by ScrollTrigger, which measured the page before this section grew:
-  // re-measure whenever our height changes (data arrived, or nothing to show).
+
   useEffect(() => {
     if (items === null) return
     const t1 = requestAnimationFrame(() => ScrollTrigger.refresh())
@@ -234,6 +234,20 @@ export default function LucknowNews({ ready = true }) {
     scrollerRef.current?.scrollBy({ left: dir * 330, behavior: 'smooth' })
   }, [])
 
+  // Auto-scroll: one card at a time, loops back to the start at the end. Stops while hovered / touched.
+  const count = items?.length || 0
+  useEffect(() => {
+    if (count < 3 || paused || prefersReducedMotion()) return
+    const id = setInterval(() => {
+      const el = scrollerRef.current
+      if (!el) return
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8
+      if (atEnd) el.scrollTo({ left: 0, behavior: 'smooth' })
+      else el.scrollBy({ left: 330, behavior: 'smooth' })
+    }, 3500)
+    return () => clearInterval(id)
+  }, [count, paused])
+
   if (items && items.length === 0) return null // no key / API down: hide quietly
 
   const [featured, ...rest] = items || []
@@ -266,7 +280,13 @@ export default function LucknowNews({ ready = true }) {
             </div>
 
             {rest.length > 0 && (
-              <div className="relative mt-6">
+              <div
+                className="relative mt-6"
+                onMouseEnter={() => setPaused(true)}
+                onMouseLeave={() => setPaused(false)}
+                onTouchStart={() => setPaused(true)}
+                onTouchEnd={() => setTimeout(() => setPaused(false), 4000)}
+              >
                 <Arrow dir={-1} visible={!edge.start} onClick={() => scrollBy(-1)} />
                 <Arrow dir={1} visible={!edge.end} onClick={() => scrollBy(1)} />
                 <div

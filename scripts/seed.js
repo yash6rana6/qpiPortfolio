@@ -1,7 +1,4 @@
-/**
- * Creates the first admin account and a few sample events.
- * Run once after filling in .env.local:  npm run seed
- */
+
 require('dotenv').config({ path: '.env.local' })
 
 const mongoose = require('mongoose')

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
-import { gsap } from '../lib/motion.js'
+import { gsap, prefersReducedMotion } from '../lib/motion.js'
 import { useEvents } from '../lib/hooks.js'
 import { cn, pad, formatDate, formatTime, formatPrice, posterBackground } from '../lib/utils.js'
 import SectionHeading from './ui/SectionHeading.jsx'
@@ -10,6 +10,8 @@ import SmokeBackdrop from './ui/SmokeBackdrop.jsx'
 import EmptyState from './ui/EmptyState.jsx'
 import DrawnArrow from './ui/DrawnArrow.jsx'
 import { AlbumIcon, ArrowIcon } from './ui/Icons.jsx'
+
+const AUTO_MS = 4000 // gap between automatic slides
 
 const NAV_BTN =
   'group absolute z-50 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition-all hover:scale-110 hover:border-coral hover:bg-coral hover:shadow-[0_0_20px_rgba(255,107,91,0.5)]'
@@ -45,6 +47,13 @@ export default function Gallery() {
     )
     setHovered(false)
   }, [index, current?._id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-advance. Pauses while hovered (desktop) or tapped open (mobile); manual prev/next restarts the timer.
+  useEffect(() => {
+    if (total < 2 || hovered || prefersReducedMotion()) return
+    const t = setTimeout(() => goTo(index + 1, 1), AUTO_MS)
+    return () => clearTimeout(t)
+  }, [index, total, hovered, goTo])
 
   const price = current ? formatPrice(current.pricePerSeat) : ''
 
