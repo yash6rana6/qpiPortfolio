@@ -8,6 +8,7 @@ import { razorpay } from '../../../../lib/razorpay'
 import { rateLimit } from '../../../../lib/redis'
 import { enqueue } from '../../../../lib/queue'
 import { MAX_SEATS_PER_BOOKING, hasSeatMap } from '../../../../lib/seats'
+import { eventPhase } from '../../../../lib/events'
 import {
   HOLD_TTL_SECONDS,
   getEventLite,
@@ -69,7 +70,7 @@ export async function POST(request) {
     const event = await getEventLite(body.eventId)
     if (!event || event.status !== 'published') throw new ApiError(404, 'Event not found')
     if (event.pricePerSeat <= 0) throw new ApiError(400, 'This event is not open for paid booking')
-    if (event.endDate && new Date(event.endDate) < new Date()) throw new ApiError(400, 'This show has already ended')
+    if (eventPhase(event) === 'past') throw new ApiError(400, 'This show has already ended')
 
     const eventId = String(body.eventId)
     const named = hasSeatMap(event)

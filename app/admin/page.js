@@ -337,7 +337,7 @@ export default function AdminPage() {
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="endDate" className={labelClass}>Ends (optional — until then it shows as Live)</label>
+                <label htmlFor="endDate" className={labelClass}>Ends (optional, max 7 days after start — until then it shows as Live)</label>
                 <input id="endDate" type="datetime-local" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} className={field} />
               </div>
 

@@ -45,7 +45,7 @@ export default function Home() {
       </div> */}
       <Hero />
       <Gallery />
-      <RecentEvents />
+      <RecentEvents limit={2} />
       <LifeAtQpie />
       <Footer />
     </main>
