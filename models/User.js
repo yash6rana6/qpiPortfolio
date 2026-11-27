@@ -9,7 +9,9 @@ const UserSchema = new mongoose.Schema(
     passwordHash: { type: String },
     googleId: { type: String, index: true, sparse: true },
     emailVerified: { type: Boolean, default: false },
-    role: { type: String, enum: ['user', 'admin'], default: 'user' }
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    // Bumped to invalidate every session token issued before (see lib/auth.js).
+    tokenVersion: { type: Number, default: 0 }
   },
   { timestamps: true }
 )

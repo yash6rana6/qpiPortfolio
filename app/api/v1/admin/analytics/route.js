@@ -32,7 +32,10 @@ export async function GET(request) {
             _id: '$event',
             seatsSold: { $sum: { $cond: [isPaid, '$seats', 0] } },
             paidBookings: { $sum: { $cond: [isPaid, 1, 0] } },
-            checkedIn: { $sum: { $cond: [{ $and: [isPaid, '$checkedIn'] }, '$seats', 0] } },
+            // people through the gate (per-seat counter; old fully-scanned bookings have no counter -> all seats)
+            checkedIn: {
+              $sum: { $cond: [{ $and: [isPaid, '$checkedIn'] }, { $ifNull: ['$checkedInCount', '$seats'] }, 0] }
+            },
             revenue: { $sum: { $cond: [isPaid, '$amount', { $cond: [isRefunded, retained, 0] }] } },
             refundedBookings: { $sum: { $cond: [isRefunded, 1, 0] } },
             refundedAmount: { $sum: { $cond: [isRefunded, refundedRupees, 0] } }

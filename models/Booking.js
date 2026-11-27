@@ -31,8 +31,10 @@ const BookingSchema = new mongoose.Schema(
     cancelledBy: { type: String, enum: ['user', 'admin'] },
     failureReason: String,
 
-    // Entry scan at the venue (admin /admin/scan). One ticket code = one entry.
+    // Entry scan at the venue (admin /admin/scan). One scan = one person, so a booking for N seats
+    // admits N people (they can arrive separately). checkedIn = at least one entry used.
     checkedIn: { type: Boolean, default: false, index: true },
+    checkedInCount: { type: Number, default: 0, min: 0 },
     checkedInAt: Date,
     checkedInBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 

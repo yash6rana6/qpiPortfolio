@@ -39,14 +39,12 @@ export async function POST(request) {
     for (let i = 0; i < 8 && result.status === 'processing'; i++) {
       await sleep(400)
       const fresh = await Booking.findById(result.bookingId).lean()
-      result = { ...result, status: fresh.status, bookingCode: fresh.bookingCode, seatNumbers: fresh.seatNumbers }
+      result = { ...result, status: fresh.status, bookingCode: fresh.bookingCode, seatNumbers: fresh.seatNumbers, failureReason: fresh.failureReason }
     }
 
     if (result.status === 'failed' || result.status === 'refunded') {
-      throw new ApiError(
-        409,
-        'Those seats were taken just before your payment went through. Your money is being refunded automatically.'
-      )
+      const reason = result.failureReason || 'Those seats were taken just before your payment went through.'
+      throw new ApiError(409, `${reason.replace(/\.$/, '')}. Your money is being refunded automatically.`)
     }
 
     return ok({

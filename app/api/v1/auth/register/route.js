@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { connectDB } from '../../../../../lib/mongodb'
 import User from '../../../../../models/User'
-import { hashPassword, signToken, TOKEN_COOKIE, sessionCookieOptions } from '../../../../../lib/auth'
+import { hashPassword, signUserToken, TOKEN_COOKIE, sessionCookieOptions } from '../../../../../lib/auth'
 import { ok, fail, readJson, requireFields, ApiError } from '../../../../../lib/api'
 import { rateLimit } from '../../../../../lib/redis'
 import { clientIp } from '../../../../../lib/clientIp'
@@ -40,7 +40,7 @@ export async function POST(request) {
       throw err
     }
 
-    const token = await signToken({ sub: user._id.toString(), role: user.role, name: user.name })
+    const token = await signUserToken(user)
     cookies().set(TOKEN_COOKIE, token, sessionCookieOptions())
 
     // Account exists either way; if mail fails the user can hit "resend" on the verify step.

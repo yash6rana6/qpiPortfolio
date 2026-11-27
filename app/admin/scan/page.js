@@ -220,8 +220,17 @@ export default function ScanPage() {
                 <p className="text-lg font-bold">{result.eventTitle}</p>
                 <p>{result.holder} · {result.seats}</p>
                 <p className="font-mono">{result.bookingCode}</p>
-                {result.result === 'already' && result.checkedInAt && (
-                  <p className="mt-1 font-semibold">Entered at {new Date(result.checkedInAt).toLocaleTimeString('en-IN')}</p>
+                {result.result === 'ok' && result.entriesTotal > 1 && (
+                  <p className="mt-1 text-base font-bold">
+                    Person {result.entriesUsed} of {result.entriesTotal}
+                    {result.entriesUsed < result.entriesTotal ? ` · ${result.entriesTotal - result.entriesUsed} still to come` : ' · group complete'}
+                  </p>
+                )}
+                {result.result === 'already' && (
+                  <p className="mt-1 font-semibold">
+                    All {result.entriesTotal} {result.entriesTotal > 1 ? 'entries' : 'entry'} used
+                    {result.checkedInAt ? ` · last at ${new Date(result.checkedInAt).toLocaleTimeString('en-IN')}` : ''}
+                  </p>
                 )}
               </div>
             )}

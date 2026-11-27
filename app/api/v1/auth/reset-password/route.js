@@ -26,7 +26,9 @@ export async function POST(request) {
     await checkOtp(email, 'reset', body.code)
 
     user.passwordHash = await hashPassword(String(body.password))
-    user.emailVerified = true ;
+    user.emailVerified = true
+    // New password = every existing session (any device, anyone who knew the old password) ends now.
+    user.tokenVersion = (user.tokenVersion || 0) + 1
     await user.save()
 
     return ok({ ok: true })

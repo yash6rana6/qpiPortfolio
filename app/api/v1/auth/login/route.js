@@ -2,9 +2,9 @@ import { cookies } from 'next/headers'
 import bcrypt from 'bcryptjs'
 import { connectDB } from '../../../../../lib/mongodb'
 import User from '../../../../../models/User'
-import { comparePassword, signToken, TOKEN_COOKIE, sessionCookieOptions } from '../../../../../lib/auth'
+import { comparePassword, signUserToken, TOKEN_COOKIE, sessionCookieOptions } from '../../../../../lib/auth'
 import { ok, fail, readJson, requireFields, ApiError } from '../../../../../lib/api'
-import { rateLimit } from '../../../../../lib/redis'
+import { rateLimit, redis } from '../../../../../lib/redis'
 import { clientIp } from '../../../../../lib/clientIp'
 
 export const dynamic = 'force-dynamic'
@@ -19,8 +19,13 @@ export async function POST(request) {
     requireFields(body, ['email', 'password'])
     const email = String(body.email).toLowerCase().trim()
 
-    await rateLimit(`login-ip:${clientIp(request)}`, 20, 900, ApiError)
-    await rateLimit(`login-email:${email}`, 8, 900, ApiError)
+    const ip = clientIp(request)
+    // Limits are per IP and per (IP + email). A hard per-email limit would let anyone lock a real user
+    // out by typing wrong passwords for their address; this way a guesser only blocks themselves.
+    // The per-email ceiling is high: it only slows a guesser spread over many IPs.
+    await rateLimit(`login-ip:${ip}`, 20, 900, ApiError)
+    await rateLimit(`login-ipemail:${ip}:${email}`, 8, 900, ApiError)
+    await rateLimit(`login-email:${email}`, 100, 3600, ApiError)
 
     await connectDB()
     const user = await User.findOne({ email })
@@ -35,7 +40,12 @@ export async function POST(request) {
       throw new ApiError(401, 'Invalid email or password')
     }
 
-    const token = await signToken({ sub: user._id.toString(), role: user.role, name: user.name })
+    // Correct password: forget this device's failed attempts.
+    try {
+      await redis().del(`rl:login-ipemail:${ip}:${email}`)
+    } catch {}
+
+    const token = await signUserToken(user)
     cookies().set(TOKEN_COOKIE, token, sessionCookieOptions())
 
     return ok({ user: user.toPublic(), token })

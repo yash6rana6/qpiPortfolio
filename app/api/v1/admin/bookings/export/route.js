@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 const MAX_ROWS = 20000
 const COLUMNS = [
   'Booking code', 'Status', 'Event', 'Event date', 'Customer', 'Email', 'Phone', 'Seats', 'Seat numbers',
-  'Price per seat', 'Amount', 'Refunded amount', 'Cancelled by', 'Checked in', 'Checked in at',
+  'Price per seat', 'Amount', 'Refunded amount', 'Cancelled by', 'Checked in', 'Entries used', 'Checked in at',
   'Razorpay order', 'Razorpay payment', 'Refund id', 'Booked at'
 ]
 
@@ -41,7 +41,7 @@ export async function GET(request) {
         [
           b.bookingCode, b.status, b.event?.title, b.event?.date, b.user?.name, b.user?.email, b.user?.phone,
           b.seats, (b.seatNumbers || []).join(' '), b.pricePerSeat, b.amount, b.refundAmount, b.cancelledBy,
-          b.checkedIn ? 'yes' : 'no', b.checkedInAt, b.razorpayOrderId, b.razorpayPaymentId, b.refundId, b.createdAt
+          b.checkedIn ? 'yes' : 'no', b.checkedInCount ?? (b.checkedIn ? b.seats : 0), b.checkedInAt, b.razorpayOrderId, b.razorpayPaymentId, b.refundId, b.createdAt
         ]
           .map(cell)
           .join(',')

@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { OAuth2Client } from 'google-auth-library'
 import { connectDB } from '../../../../../lib/mongodb'
 import User from '../../../../../models/User'
-import { signToken, TOKEN_COOKIE, sessionCookieOptions } from '../../../../../lib/auth'
+import { signUserToken, TOKEN_COOKIE, sessionCookieOptions } from '../../../../../lib/auth'
 import { ok, fail, readJson, requireFields, ApiError } from '../../../../../lib/api'
 import { rateLimit } from '../../../../../lib/redis'
 import { clientIp } from '../../../../../lib/clientIp'
@@ -47,6 +47,8 @@ export async function POST(request) {
         // Google just proved the real owner, so wipe that password to block takeover.
         user.emailVerified = true
         user.passwordHash = undefined
+        // ...and log out whoever is signed in with that password (their tokens carry the old version).
+        user.tokenVersion = (user.tokenVersion || 0) + 1
       }
       await user.save()
     } else {
@@ -67,7 +69,7 @@ export async function POST(request) {
       }
     }
 
-    const token = await signToken({ sub: user._id.toString(), role: user.role, name: user.name })
+    const token = await signUserToken(user)
     cookies().set(TOKEN_COOKIE, token, sessionCookieOptions())
 
     return ok({ user: user.toPublic(), token })
