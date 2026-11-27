@@ -45,15 +45,25 @@ export default function AdminPage() {
   const [original, setOriginal] = useState(null) // the event as it was when "Edit" was clicked
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('') // kept apart so a form error can't hide it (or vice versa)
 
   const loadEvents = useCallback(async () => {
     try {
       // fresh=1 (admin only) skips the public list cache, so seat counts here are exact
       const res = await fetch('/api/v1/events?fresh=1', { cache: 'no-store' })
-      const data = await res.json()
-      setEvents(Array.isArray(data) ? data : [])
-    } catch {
-      setError('Events could not be loaded. Refresh to try again.')
+      const data = await res.json().catch(() => null)
+      // A failed load (session expired, server error) must not look like "No events yet".
+      if (!res.ok || !Array.isArray(data)) {
+        throw new Error(
+          res.status === 401 || res.status === 403
+            ? 'Your session has expired. Log in again to manage events.'
+            : data?.error || 'Events could not be loaded. Refresh to try again.'
+        )
+      }
+      setEvents(data)
+      setLoadError('')
+    } catch (err) {
+      setLoadError(err.message)
     } finally {
       setLoading(false)
     }
@@ -127,15 +137,20 @@ export default function AdminPage() {
       pricePerSeat: Number(form.pricePerSeat) || 0,
       totalSeats: Number(form.totalSeats) || 0,
       availableSeats: Number(form.availableSeats) || 0,
-      date: form.date ? new Date(form.date).toISOString() : undefined,
+      date: form.date ? new Date(form.date).toISOString() : null, // null = clear it (undefined was ignored)
       endDate: form.endDate ? new Date(form.endDate).toISOString() : null
     }
 
     // The list on screen can be stale (seats sell while you edit). Only send seat numbers
     // you actually changed, so saving a typo fix can't overwrite the live seat count.
     if (editingId && original) {
+      const shift = payload.totalSeats - Number(original.totalSeats)
+      const autoOnSale = Math.max(0, Math.min(payload.totalSeats, Number(original.availableSeats) + shift))
       if (payload.totalSeats === Number(original.totalSeats)) delete payload.totalSeats
-      if (payload.availableSeats === Number(original.availableSeats)) delete payload.availableSeats
+      // Unchanged, or only the automatic capacity shift: let the server apply it to the LIVE count.
+      if (payload.availableSeats === Number(original.availableSeats) || (shift && payload.availableSeats === autoOnSale)) {
+        delete payload.availableSeats
+      }
     }
 
     try {
@@ -147,12 +162,13 @@ export default function AdminPage() {
       })
       const saved = await res.json()
       if (!res.ok) throw new Error(saved.error || 'Event could not be saved')
-      loadEvents() // pick up the fresh seat counts
 
       setEvents((prev) =>
         editingId ? prev.map((ev) => (ev._id === editingId ? saved : ev)) : [saved, ...prev]
       )
+      if (!editingId) setListPage(1) // a new event is at the top: show it
       resetForm()
+      loadEvents() // then pick up the exact seat counts
     } catch (err) {
       setError(err.message)
     } finally {
@@ -170,6 +186,8 @@ export default function AdminPage() {
         throw new Error(data.error || 'Event could not be deleted')
       }
       setEvents((prev) => prev.filter((ev) => ev._id !== id))
+      if (editingId === id) resetForm() // don't keep editing an event that no longer exists
+      setError('')
     } catch (err) {
       setError(err.message)
     }
@@ -226,7 +244,14 @@ export default function AdminPage() {
 
           {loading && <p className="text-sm text-zinc-400">Loading…</p>}
 
-          {!loading && events.length === 0 && (
+          {!loading && loadError && (
+            <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm font-medium text-rose-700">
+              {loadError}{' '}
+              <button type="button" onClick={loadEvents} className="font-bold underline">Try again</button>
+            </div>
+          )}
+
+          {!loading && !loadError && events.length === 0 && (
             <div className="rounded-2xl border border-dashed border-orange-200 p-12 text-center text-sm font-medium text-zinc-400">
               No events yet. Create your first one on the right.
             </div>
@@ -389,12 +414,14 @@ export default function AdminPage() {
                   value={form.totalSeats}
                   onChange={(e) => {
                     const total = e.target.value
-                    setForm((f) => ({
-                      ...f,
-                      totalSeats: total,
-                      // New event: seats on sale start equal to capacity.
-                      availableSeats: editingId ? f.availableSeats : total
-                    }))
+                    setForm((f) => {
+                      // New event: seats on sale = capacity. Editing: move "on sale" by the same amount
+                      // (the server applies the same rule against the live count when you save).
+                      if (!editingId || !original) return { ...f, totalSeats: total, availableSeats: total }
+                      const shift = (Number(total) || 0) - (Number(original.totalSeats) || 0)
+                      const onSale = Math.max(0, Math.min(Number(total) || 0, (Number(original.availableSeats) || 0) + shift))
+                      return { ...f, totalSeats: total, availableSeats: onSale }
+                    })
                   }}
                   className={field}
                 />

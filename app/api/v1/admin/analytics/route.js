@@ -12,6 +12,20 @@ const isRefunded = { $eq: ['$status', 'refunded'] }
 const retained = { $max: [0, { $subtract: ['$amount', { $ifNull: ['$refundAmount', '$amount'] }] }] }
 const refundedRupees = { $ifNull: ['$refundAmount', '$amount'] }
 
+const istDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) // YYYY-MM-DD
+
+/** One entry per day (oldest first), zero for days without sales, so the chart's bars are real days. */
+function fillDays(rows, days) {
+  const byDay = new Map(rows.map((r) => [r._id, r]))
+  const out = []
+  for (let i = days - 1; i >= 0; i--) {
+    const date = istDay(new Date(Date.now() - i * 24 * 60 * 60 * 1000))
+    const r = byDay.get(date)
+    out.push({ date, revenue: r?.revenue || 0, seats: r?.seats || 0 })
+  }
+  return out
+}
+
 /**
  * Dashboard numbers. "Revenue" = money kept: paid bookings + the retained part of partly-refunded ones.
  * "Seats sold" counts paid bookings only (cancelled seats go back on sale).
@@ -86,7 +100,7 @@ export async function GET(request) {
         refundedAmount: sum('refundedAmount')
       },
       events: rows,
-      daily: daily.map((d) => ({ date: d._id, revenue: d.revenue, seats: d.seats })),
+      daily: fillDays(daily, days),
       days
     })
   } catch (err) {

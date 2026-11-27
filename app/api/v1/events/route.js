@@ -24,7 +24,7 @@ const intParam = (value, fallback, min, max) => {
  *   ?recent=true   only the "recent events"
  *   ?view=card     slim documents (no description / video url)
  *   ?limit=&page=  paginate; the total comes back in the X-Total-Count header
- *   ?fresh=1       admin only: skip the cache (the dashboard wants exact seat counts)
+ *   ?fresh=1       admin only: skip the cache (exact seat counts) and include draft events
  * The list is cached in Redis for a few seconds (admin writes clear it), so a crowd opening /events
  * costs MongoDB one query, not one per visitor.
  */
@@ -37,9 +37,13 @@ export async function GET(request) {
     const limit = searchParams.get('limit') ? intParam(searchParams.get('limit'), MAX_PAGE_SIZE, 1, MAX_PAGE_SIZE) : 0
     const page = intParam(searchParams.get('page'), 1, 1, 10000)
 
+    // fresh=1 is the admin dashboard: it must list drafts too, otherwise an event disappears from
+    // the dashboard the moment you untick "Published" and can never be edited or re-published.
+    const adminView = searchParams.get('fresh') === '1'
+
     const load = async () => {
       await connectDB()
-      const filter = { status: 'published' }
+      const filter = adminView ? {} : { status: 'published' }
       if (recent) filter.isRecent = true
 
       // _id as a tie-breaker keeps the order stable between pages.
@@ -52,7 +56,7 @@ export async function GET(request) {
     }
 
     let result
-    if (searchParams.get('fresh') === '1') {
+    if (adminView) {
       await requireAdmin()
       result = await load()
     } else {

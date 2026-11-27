@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '../../../components/AuthProvider.jsx'
@@ -42,6 +42,10 @@ export default function AnalyticsPage() {
   const [refunding, setRefunding] = useState(null)
 
   const [filters, setFilters] = useState({ event: '', status: 'active', q: '', checkedIn: '', from: '', to: '' })
+  // The search box updates instantly; the filter that drives the request follows 350ms after typing stops
+  // (before, every keystroke fired a request and a slow early answer could overwrite the right one).
+  const [search, setSearch] = useState('')
+  const listRequest = useRef(0)
   const [page, setPage] = useState(1)
   const [list, setList] = useState({ items: [], total: 0, pages: 1 })
   const [listLoading, setListLoading] = useState(true)
@@ -58,26 +62,40 @@ export default function AnalyticsPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Could not load analytics')
       setStats(data)
+      setError((e) => (e.startsWith('Stats:') ? '' : e)) // a successful reload clears its old error
     } catch (err) {
-      setError(err.message)
+      setError(`Stats: ${err.message}`)
     }
   }, [])
 
   const loadList = useCallback(async () => {
+    const id = ++listRequest.current // only the newest request may update the table
     setListLoading(true)
     try {
       const p = new URLSearchParams(query)
       p.set('page', String(page))
       const res = await fetch(`/api/v1/admin/bookings?${p}`, { cache: 'no-store' })
       const data = await res.json()
+      if (id !== listRequest.current) return
       if (!res.ok) throw new Error(data.error || 'Could not load bookings')
       setList(data)
+      setError((e) => (e.startsWith('Bookings:') ? '' : e))
     } catch (err) {
-      setError(err.message)
+      if (id === listRequest.current) setError(`Bookings: ${err.message}`)
     } finally {
-      setListLoading(false)
+      if (id === listRequest.current) setListLoading(false)
     }
   }, [query, page])
+
+  useEffect(() => {
+    const q = search.trim()
+    if (q === filters.q) return
+    const t = setTimeout(() => {
+      setPage(1)
+      setFilters((f) => ({ ...f, q }))
+    }, 350)
+    return () => clearTimeout(t)
+  }, [search, filters.q])
 
   useEffect(() => {
     if (authLoading) return
@@ -143,17 +161,21 @@ export default function AnalyticsPage() {
           <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             <Stat label="Revenue" value={inr(stats.totals.revenue)} sub="paid, minus refunds" />
             <Stat label="Seats sold" value={formatNumber(stats.totals.seatsSold)} sub={`${formatNumber(stats.totals.paidBookings)} bookings`} />
-            <Stat label="Checked in" value={formatNumber(stats.totals.checkedIn)} sub="seats scanned at the gate" />
+            <Stat label="Checked in" value={formatNumber(stats.totals.checkedIn)} sub="people scanned at the gate" />
             <Stat label="Refunded" value={inr(stats.totals.refundedAmount)} sub={`${formatNumber(stats.totals.refundedBookings)} bookings`} />
           </div>
 
-          {stats.daily.length > 0 && (
+          {stats.daily.some((d) => d.revenue > 0) && (
             <section className="mt-8 rounded-2xl border border-orange-100 bg-white p-5">
               <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Revenue — last {stats.days} days</h2>
               <div className="mt-4 flex h-32 items-end gap-1.5">
                 {stats.daily.map((d) => (
-                  <div key={d.date} className="group relative flex-1" title={`${d.date}: ${inr(d.revenue)} · ${d.seats} seats`}>
-                    <div className="w-full rounded-t bg-[#FF6B5B]" style={{ height: `${Math.max(4, (d.revenue / maxDaily) * 100)}%` }} />
+                  <div key={d.date} className="group relative flex h-full flex-1 items-end" title={`${d.date}: ${inr(d.revenue)} · ${d.seats} seats`}>
+                    {d.revenue > 0 ? (
+                      <div className="w-full rounded-t bg-[#FF6B5B]" style={{ height: `${Math.max(4, (d.revenue / maxDaily) * 100)}%` }} />
+                    ) : (
+                      <div className="h-0.5 w-full rounded bg-zinc-200" />
+                    )}
                   </div>
                 ))}
               </div>
@@ -223,6 +245,7 @@ export default function AnalyticsPage() {
             <option value="active">Paid, refunded &amp; failed</option>
             <option value="paid">Paid</option>
             <option value="refunded">Refunded</option>
+            <option value="refunding">Refund in progress</option>
             <option value="failed">Failed</option>
             <option value="created">Payment pending</option>
             <option value="">Everything</option>
@@ -234,7 +257,7 @@ export default function AnalyticsPage() {
           </select>
           <input aria-label="From date" type="date" className={input} value={filters.from} onChange={(e) => setFilter('from', e.target.value)} />
           <input aria-label="To date" type="date" className={input} value={filters.to} onChange={(e) => setFilter('to', e.target.value)} />
-          <input aria-label="Search" placeholder="Code, name or email" className={`${input} min-w-[200px] flex-1`} value={filters.q} onChange={(e) => setFilter('q', e.target.value)} />
+          <input aria-label="Search" placeholder="Code, name or email" className={`${input} min-w-[200px] flex-1`} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 
         <div className="mt-4 overflow-x-auto rounded-2xl border border-orange-100 bg-white">
@@ -269,7 +292,11 @@ export default function AnalyticsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${STATUS_BADGE[b.status] || ''}`}>{b.status}</span>
-                    {b.checkedIn && <span className="ml-1 rounded-full bg-emerald-600 px-2 py-1 text-[10px] font-bold uppercase text-white">in</span>}
+                    {b.checkedIn && (
+                      <span className="ml-1 rounded-full bg-emerald-600 px-2 py-1 text-[10px] font-bold uppercase text-white">
+                        in{b.seats > 1 ? ` ${b.checkedInCount ?? b.seats}/${b.seats}` : ''}
+                      </span>
+                    )}
                     {b.cancelledBy && <p className="mt-1 text-[10px] text-zinc-400">cancelled by {b.cancelledBy}</p>}
                   </td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{fmtDate(b.createdAt)}</td>

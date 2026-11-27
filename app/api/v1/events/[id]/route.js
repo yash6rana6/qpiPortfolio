@@ -43,7 +43,14 @@ export async function PUT(request, { params }) {
     if (!existing) throw new ApiError(404, 'Event not found')
 
     const total = data.totalSeats ?? existing.totalSeats
-    const available = data.availableSeats ?? existing.availableSeats
+
+    // Capacity changed but "on sale" wasn't touched: move "on sale" by the same amount (200 -> 250 seats
+    // puts 50 more on sale; 200 -> 180 takes 20 off). Applied atomically after the main update so
+    // tickets selling at the same moment are not overwritten.
+    const shift =
+      data.totalSeats !== undefined && data.availableSeats === undefined ? data.totalSeats - existing.totalSeats : 0
+
+    const available = data.availableSeats ?? Math.max(0, existing.availableSeats + shift)
     if (available > total) throw new ApiError(400, 'Seats on sale cannot be more than total seats')
 
     const seating = data.seating ?? existing.seating
@@ -80,8 +87,16 @@ export async function PUT(request, { params }) {
       }
     }
 
-    const event = await Event.findByIdAndUpdate(params.id, data, { new: true, runValidators: true })
+    let event = await Event.findByIdAndUpdate(params.id, data, { new: true, runValidators: true })
     if (!event) throw new ApiError(404, 'Event not found')
+
+    if (shift) {
+      event = await Event.findByIdAndUpdate(
+        params.id,
+        [{ $set: { availableSeats: { $max: [0, { $min: ['$totalSeats', { $add: ['$availableSeats', shift] }] }] } } }],
+        { new: true }
+      )
+    }
 
     await bustCache()
     return ok(event)
