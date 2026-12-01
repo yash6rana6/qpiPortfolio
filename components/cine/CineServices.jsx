@@ -1,11 +1,7 @@
-import Reveal from '../ui/Reveal.jsx'
+'use client'
 
-const ROWS = [
-  ['Discover', 'Concerts, festivals and esports nights in your city — filter by city, date or search.'],
-  ['Pick seats', 'A live seat map that updates in real time. Tap your seats or hit best available.'],
-  ['Pay securely', 'Seats are held for you while you pay through Razorpay. No double bookings, ever.'],
-  ['Walk in', 'Booking code, QR and PDF ticket land in your inbox the moment payment clears.']
-]
+import Reveal from '../ui/Reveal.jsx'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 // Decorative seat map: deterministic pattern (no randomness, so no hydration mismatch)
 const SEAT_COLS = 17, SEAT_ROWS = 8, GAP = 28
@@ -40,13 +36,14 @@ function SeatMap() {
 }
 
 export default function CineServices({ count = 0 }) {
+  const { homepage: hp } = useSiteContent()
   return (
     <section className="cine-paper cine-wrap py-24 md:py-36">
       <div className="mb-14 grid items-end gap-10 md:grid-cols-[1.1fr_1fr]">
-        <h2 className="cine-h" style={{ fontSize: 'clamp(44px, 9vw, 130px)' }}>How<br />it works</h2>
+        <h2 className="cine-h" style={{ fontSize: 'clamp(44px, 9vw, 130px)' }}>{hp.servicesTitleA}<br />{hp.servicesTitleB}</h2>
         <div className="hidden md:block">
           <p className="cine-mono mb-5 flex justify-between opacity-60">
-            <span>( 02 ) Live seat map</span>
+            <span>( 02 ) {hp.servicesLabel}</span>
             <span>{count ? `${count} ${count === 1 ? 'show' : 'shows'} live now` : 'Shows coming soon'}</span>
           </p>
           <SeatMap />
@@ -56,8 +53,8 @@ export default function CineServices({ count = 0 }) {
         </div>
       </div>
       <Reveal stagger={0.1} from="up">
-        {ROWS.map(([title, text], i) => (
-          <div key={title} className="cine-row">
+        {hp.servicesRows.map(({ title, text }, i) => (
+          <div key={`${title}-${i}`} className="cine-row">
             <span className="cine-mono cine-num">0{i + 1}</span>
             <h3>{title}</h3>
             <p>{text}</p>

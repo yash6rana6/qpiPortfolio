@@ -2,22 +2,23 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import Navbar from '../../components/Navbar.jsx'
-import Footer from '../../components/Footer.jsx'
+import SiteFooter from '../../components/cine/SiteFooter.jsx'
 import EventCard from '../../components/events/EventCard.jsx'
 import CityPicker from '../../components/events/CityPicker.jsx'
 import EmptyState from '../../components/ui/EmptyState.jsx'
 import { useEvents, useCity } from '../../lib/hooks.js'
 import { eventPhase, citiesOf, matchesSearch, normalizeCity } from '../../lib/events.js'
 import { cn } from '../../lib/utils.js'
-
-const TABS = [
-  { id: 'live', label: 'Live now' },
-  { id: 'upcoming', label: 'Upcoming' }
-]
+import { useSiteContent } from '../../components/SiteContentProvider.jsx'
 
 const PAGE_SIZE = 9 // cards shown at first, and added each time the visitor reaches the end
 
 export default function EventsPage() {
+  const { eventspage: ep } = useSiteContent()
+  const TABS = [
+    { id: 'live', label: ep.liveTabLabel },
+    { id: 'upcoming', label: ep.upcomingTabLabel }
+  ]
   const { events, loading, error } = useEvents({ slim: true }) // cards only: no descriptions / videos
   const [city, setCity] = useCity()
   const [query, setQuery] = useState('')
@@ -76,9 +77,9 @@ export default function EventsPage() {
       <Navbar tone="solid" />
 
       <div className="mx-auto max-w-6xl px-6 pb-24 pt-32 md:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-coral">Discover</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-coral">{ep.eyebrow}</p>
         <h1 className="mt-3 font-display text-5xl font-black uppercase leading-[0.95] tracking-tight md:text-7xl">
-          Events in <span className="text-coral">{city || 'every city'}</span>
+          {ep.titlePrefix} <span className="text-coral">{city || ep.allCitiesLabel}</span>
         </h1>
 
         <div className="mt-10 flex flex-col gap-3 md:flex-row">
@@ -92,7 +93,7 @@ export default function EventsPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search events, venues or categories"
+              placeholder={ep.searchPlaceholder}
               className="w-full rounded-2xl border border-ink/10 bg-white py-3.5 pl-12 pr-4 text-base outline-none transition-colors focus:border-coral"
             />
           </label>
@@ -124,15 +125,15 @@ export default function EventsPage() {
             </div>
           )}
 
-          {!loading && error && <EmptyState title="Couldn't load events" message="Refresh the page to try again." />}
+          {!loading && error && <EmptyState title={ep.errorTitle} message={ep.errorText} />}
 
           {!loading && !error && list.length === 0 && (
             <EmptyState
-              title={active === 'live' ? 'Nothing live right now' : 'No upcoming events'}
+              title={active === 'live' ? ep.emptyLiveTitle : ep.emptyUpcomingTitle}
               message={
                 city
-                  ? `No ${active === 'live' ? 'live' : 'upcoming'} events in ${city}. Try another city or "All cities".`
-                  : 'New shows are added regularly — check back soon.'
+                  ? ep.emptyCityText.replaceAll('{type}', active === 'live' ? 'live' : 'upcoming').replaceAll('{city}', city)
+                  : ep.emptyAllText
               }
             />
           )}
@@ -161,7 +162,7 @@ export default function EventsPage() {
         </div>
       </div>
 
-      <Footer />
+      <SiteFooter />
     </main>
   )
 }

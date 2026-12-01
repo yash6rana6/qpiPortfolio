@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Reveal from '../ui/Reveal.jsx'
 import { tornPolygon } from './torn.js'
 import { formatDate } from '../../lib/utils.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 const COLORS = ['#b9f0a7', '#f9b9d2', '#fbe58a', '#a9d6f5']
 const TILTS = [-2, 1.5, -1, 2.2, -1.6, 1]
@@ -15,6 +16,7 @@ function embedFor(url = '') {
 }
 
 export default function ScrapNotes({ events = [], loading }) {
+  const { recentpage: rp } = useSiteContent()
   const [reel, setReel] = useState(null)
 
   useEffect(() => {
@@ -35,18 +37,18 @@ export default function ScrapNotes({ events = [], loading }) {
     <section className="scrap-dark scrap-wrap py-24 md:py-32">
       <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="scrap-script" style={{ fontSize: 'clamp(26px, 3vw, 38px)', transform: 'rotate(-3deg)' }}>scribbled backstage</p>
-          <h2 className="scrap-h" style={{ fontSize: 'clamp(36px, 6vw, 88px)', color: '#f6ecd3' }}>Notes from<br />the night</h2>
+          <p className="scrap-script" style={{ fontSize: 'clamp(26px, 3vw, 38px)', transform: 'rotate(-3deg)' }}>{rp.notesScript}</p>
+          <h2 className="scrap-h" style={{ fontSize: 'clamp(36px, 6vw, 88px)', color: '#f6ecd3' }}>{rp.notesTitleA}<br />{rp.notesTitleB}</h2>
         </div>
-        <Link href="/events" className="scrap-btn light">Upcoming shows <i>↗</i></Link>
+        <Link href={rp.notesButtonHref || '/events'} className="scrap-btn light">{rp.notesButtonLabel} <i>↗</i></Link>
       </div>
 
       {empty && (
         <div className="scrap-note-wrap" style={{ '--r': '-2deg', maxWidth: 420 }}>
           <i className="scrap-tape" />
           <div className="scrap-note" style={{ '--c': COLORS[2], clipPath: tornPolygon(2.3, 40, 14, 'bottom') }}>
-            <h3 className="scrap-h">Nothing here yet</h3>
-            <p>No recent events have been pinned up. Check back right after the next show!</p>
+            <h3 className="scrap-h">{rp.emptyTitle}</h3>
+            <p>{rp.emptyText}</p>
           </div>
         </div>
       )}
@@ -61,9 +63,9 @@ export default function ScrapNotes({ events = [], loading }) {
               <h3 className="scrap-h" style={{ fontSize: 'clamp(26px, 3vw, 36px)' }}>{ev.title}</h3>
               {ev.description && <p className="scrap-note-text">{ev.description}</p>}
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href={`/events/${ev._id}`} className="scrap-btn sm">View event <i>↗</i></Link>
+                <Link href={`/events/${ev._id}`} className="scrap-btn sm">{rp.viewEventLabel} <i>↗</i></Link>
                 {ev.videoUrl && (
-                  <button type="button" className="scrap-btn sm ghost" onClick={() => setReel(ev)}>▶ Watch reel</button>
+                  <button type="button" className="scrap-btn sm ghost" onClick={() => setReel(ev)}>{rp.watchReelLabel}</button>
                 )}
               </div>
             </div>

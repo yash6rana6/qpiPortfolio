@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Navbar from '../../components/Navbar.jsx'
-import Footer from '../../components/Footer.jsx'
+import SiteFooter from '../../components/cine/SiteFooter.jsx'
 import CollabExperience from '../../components/collab/CollabExperience.jsx'
 import { getSiteContent } from '../../lib/siteContentServer.js'
 
@@ -22,7 +22,7 @@ export default async function CollabPage() {
     <main className="bg-[#050507] text-white">
       <Navbar tone="overlay" />
       <CollabExperience />
-      <Footer />
+      <SiteFooter />
     </main>
   )
 }

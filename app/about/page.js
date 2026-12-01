@@ -1,5 +1,5 @@
 import Navbar from '../../components/Navbar.jsx'
-import Footer from '../../components/Footer.jsx'
+import SiteFooter from '../../components/cine/SiteFooter.jsx'
 import CrawlStage from '../../components/ui/CrawlStage.jsx'
 import AboutHero from '../../components/about/AboutHero.jsx'
 import AboutStory from '../../components/about/AboutStory.jsx'
@@ -25,7 +25,7 @@ export default function AboutPage() {
         <AboutTeam />
         <AboutCta />
       </CrawlStage>
-      <Footer />
+      <SiteFooter />
     </main>
   )
 }

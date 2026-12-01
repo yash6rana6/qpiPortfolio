@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Polaroid, { PLACEHOLDERS } from './Polaroid.jsx'
 import { tornPolygon } from './torn.js'
 import { formatNumber } from '../../lib/utils.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 function Butterfly() {
   const wing = (
@@ -25,13 +26,14 @@ function Butterfly() {
 }
 
 export default function ScrapHero({ events = [], loading }) {
+  const { recentpage: rp } = useSiteContent()
   const root = useRef(null)
   const cities = new Set(events.map((e) => e.city).filter(Boolean)).size
   const seats = events.reduce((n, e) => n + (Number(e.totalSeats) || 0), 0)
   const stats = [
-    [String(events.length).padStart(2, '0'), 'Nights remembered'],
-    [`${String(cities).padStart(2, '0')}${cities ? '+' : ''}`, 'Cities lit up'],
-    [seats ? formatNumber(seats) : '00', 'Seats filled']
+    [String(events.length).padStart(2, '0'), rp.statLabel1],
+    [`${String(cities).padStart(2, '0')}${cities ? '+' : ''}`, rp.statLabel2],
+    [seats ? formatNumber(seats) : '00', rp.statLabel3]
   ]
   const shots = [...events.slice(0, 3), ...PLACEHOLDERS].slice(0, 3)
 
@@ -49,21 +51,21 @@ export default function ScrapHero({ events = [], loading }) {
       <div ref={root} className="scrap-hero" onPointerMove={onMove}>
         <div className="scrap-hero-inner">
           <div>
-            <p className="scrap-script scrap-in" style={{ '--d': '.1s', fontSize: 'clamp(30px, 4vw, 48px)', transform: 'rotate(-4deg)' }}>relive the</p>
+            <p className="scrap-script scrap-in" style={{ '--d': '.1s', fontSize: 'clamp(30px, 4vw, 48px)', transform: 'rotate(-4deg)' }}>{rp.heroScript}</p>
             <h1 className="scrap-h scrap-in" style={{ '--d': '.2s', fontSize: 'clamp(38px, 5.6vw, 88px)', color: '#f6ecd3' }}>
-              Every night<br />has its own{' '}
+              {rp.heroLineA}<br />{rp.heroLineB}{' '}
               <span className="scrap-circled">
-                story
+                {rp.heroCircled}
                 <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
                   <path pathLength="1" d="M20 62 C20 20 120 8 190 12 C270 16 292 50 280 80 C266 112 160 116 90 108 C30 100 6 70 40 40" />
                 </svg>
               </span>
             </h1>
             <p className="scrap-in mt-6 max-w-[40ch] text-[13px] uppercase leading-relaxed tracking-[0.12em] text-[#f6ecd3]/75 md:text-[14px]" style={{ '--d': '.4s' }}>
-              We keep the best of every show — crowd roars, stage lights and faces in the front row — pinned up so the night never really ends.
+              {rp.heroText}
             </p>
-            <Link href="/events" className="scrap-btn scrap-in mt-8" style={{ '--d': '.55s' }}>
-              Browse all events <i>↗</i>
+            <Link href={rp.heroButtonHref || '/events'} className="scrap-btn scrap-in mt-8" style={{ '--d': '.55s' }}>
+              {rp.heroButtonLabel} <i>↗</i>
             </Link>
           </div>
 
@@ -73,7 +75,7 @@ export default function ScrapHero({ events = [], loading }) {
             <div className="scrap-layer l3" style={{ '--k': 10 }}><Polaroid ev={shots[2]} rotate={-3} w={180} /></div>
             <div className="scrap-layer l4" style={{ '--k': 34 }}><Butterfly /></div>
             <div className="scrap-layer l5" style={{ '--k': 18 }}>
-              <div className="scrap-ticket"><b>Admit one</b><span>No. {String(events.length || 1).padStart(4, '0')}</span></div>
+              <div className="scrap-ticket"><b>{rp.ticketLabel}</b><span>No. {String(events.length || 1).padStart(4, '0')}</span></div>
             </div>
           </div>
         </div>

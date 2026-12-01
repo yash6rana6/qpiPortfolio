@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import Navbar from '../../../components/Navbar.jsx'
-import Footer from '../../../components/Footer.jsx'
+import SiteFooter from '../../../components/cine/SiteFooter.jsx'
 import EmptyState from '../../../components/ui/EmptyState.jsx'
 import { useEvent } from '../../../lib/hooks.js'
 import { cn, formatDate, formatTime, formatPrice, posterBackground } from '../../../lib/utils.js'
@@ -115,7 +115,7 @@ export default function EventPage() {
         )}
       </div>
 
-      <Footer />
+      <SiteFooter />
     </main>
   )
 }

@@ -19,8 +19,8 @@ import { useSiteContent } from '../components/SiteContentProvider.jsx'
 // Home page — cinematic theme. All styling lives in cine.css (cine-* classes only),
 // and nothing shared with /about (Navbar, Footer, globals.css) is modified.
 export default function Home() {
-  const [loading, setLoading] = useState(true)
-  const { home, about } = useSiteContent()
+  const { home, about, homepage: hp } = useSiteContent()
+  const [loading, setLoading] = useState(!!hp.preloaderEnabled)
   const { events, loading: eventsLoading } = useEvents({ slim: true, limit: 12 })
 
   return (
@@ -28,13 +28,13 @@ export default function Home() {
       {loading && <CinePreloader onComplete={() => setLoading(false)} />}
       <CineNavbar />
       <CineHero ready={!loading} />
-      <CineMarquee items={about.marquee} />
-      <CineIntro text={about.heroIntro} />
-      <CineServices count={events.length} />
-      {home.showRecent && <CineWork events={events} loading={eventsLoading} />}
-      {home.showRecent && <CineStrip events={events} />}
-      <CineReel />
-      {home.showLife && <CineQuote label="Life at QPIE" text={home.lifeText} />}
+      {hp.showMarquee && <CineMarquee items={about.marquee} />}
+      {hp.showIntro && <CineIntro label={hp.introLabel} text={hp.introText || about.heroIntro} />}
+      {hp.showServices && <CineServices count={events.length} />}
+      {hp.showWork && home.showRecent && <CineWork events={events} loading={eventsLoading} />}
+      {hp.showStrip && home.showRecent && <CineStrip events={events} />}
+      {hp.showReel && <CineReel />}
+      {home.showLife && <CineQuote label={`${home.lifeTitleA} ${home.lifeTitleB}`.trim()} text={home.lifeText} />}
       <CineFooter />
     </main>
   )

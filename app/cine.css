@@ -83,16 +83,28 @@
 }
 .cine-overlay {
   position: fixed; inset: 0; z-index: 55; background: #050505; color: #fff;
-  display: flex; flex-direction: column; justify-content: center;
+  display: flex; flex-direction: column;
   padding: 100px clamp(20px, 5vw, 72px) 40px;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   clip-path: inset(0 0 100% 0);
   transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
   visibility: hidden;
 }
 .cine-overlay[data-open='true'] { clip-path: inset(0 0 0 0); visibility: visible; }
+/* centre the menu when it fits, scroll from the top when it does not */
+.cine-overlay > nav { margin-top: auto; }
+.cine-overlay > .cine-overlay-foot { margin-bottom: auto; }
+
+/* sign in / sign out + tickets in the top bar */
+.cine-nav-right { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); }
+.cine-nav-auth { display: none; align-items: center; gap: 22px; }
+@media (min-width: 900px) { .cine-nav-auth { display: flex; } }
+.cine-nav-auth a, .cine-nav-auth button { font-family: var(--cine-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; opacity: 0.75; transition: opacity 0.2s; }
+.cine-nav-auth a:hover, .cine-nav-auth button:hover { opacity: 1; }
+.cine-nav-auth .cine-signin { opacity: 1; border: 1px solid currentColor; padding: 8px 14px; }
 .cine-overlay a.cine-big {
   display: flex; align-items: baseline; gap: 18px;
-  font-size: clamp(40px, 9vw, 96px); text-transform: uppercase; line-height: 1.02;
+  font-size: clamp(34px, min(9vw, 11vh), 96px); text-transform: uppercase; line-height: 1.02;
   border-bottom: 1px solid var(--cine-line); padding: 8px 0;
   transition: padding-left 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
 }

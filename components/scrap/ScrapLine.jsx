@@ -3,10 +3,12 @@
 import { useRef } from 'react'
 import Link from 'next/link'
 import Polaroid, { PLACEHOLDERS } from './Polaroid.jsx'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 const TILTS = [-3, 2.5, -1.5, 3.5, -2.5, 1.5]
 
 export default function ScrapLine({ events = [], loading }) {
+  const { recentpage: rp } = useSiteContent()
   const ref = useRef(null)
   const d = useRef({ down: false, moved: false, x: 0, left: 0 })
   const list = events.length ? events : loading ? [] : PLACEHOLDERS
@@ -38,11 +40,11 @@ export default function ScrapLine({ events = [], loading }) {
     <section id="gallery" className="scrap-cream scrap-grid pb-24 pt-10 md:pb-32">
       <div className="scrap-wrap mb-6 grid gap-6 md:grid-cols-[1.6fr_1fr] md:items-end">
         <div>
-          <p className="scrap-script" style={{ fontSize: 'clamp(26px, 3vw, 38px)', transform: 'rotate(-3deg)' }}>pinned up &amp; remembered</p>
-          <h2 className="scrap-h" style={{ fontSize: 'clamp(36px, 6vw, 88px)' }}>A gallery of<br />timeless nights</h2>
+          <p className="scrap-script" style={{ fontSize: 'clamp(26px, 3vw, 38px)', transform: 'rotate(-3deg)' }}>{rp.galleryScript}</p>
+          <h2 className="scrap-h" style={{ fontSize: 'clamp(36px, 6vw, 88px)' }}>{rp.galleryTitleA}<br />{rp.galleryTitleB}</h2>
         </div>
         <p className="max-w-[44ch] text-[14px] leading-relaxed opacity-80">
-          Every show leaves a few frames behind. Drag along the line, find the night you were at, and tap a photo to open the event.
+          {rp.galleryText}
         </p>
       </div>
 
@@ -62,7 +64,7 @@ export default function ScrapLine({ events = [], loading }) {
           ))}
         </div>
       </div>
-      <p className="scrap-wrap mt-2 text-[11px] uppercase tracking-[0.2em] opacity-60">Drag the line →</p>
+      <p className="scrap-wrap mt-2 text-[11px] uppercase tracking-[0.2em] opacity-60">{rp.galleryHint}</p>
     </section>
   )
 }

@@ -17,6 +17,12 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="bg-sand text-ink">
+        <style
+          // colours are validated #RRGGBB values (sanitiser), so this is safe to inline
+          dangerouslySetInnerHTML={{
+            __html: `html .cine-root{--cine-accent:${content.theme.accent};--cine-paper:${content.theme.paper};--cine-black:${content.theme.black};--cine-ink:${content.theme.ink}}`
+          }}
+        />
         <SiteContentProvider value={content}>
           <AuthProvider>{children}</AuthProvider>
           <AnnouncementBar />

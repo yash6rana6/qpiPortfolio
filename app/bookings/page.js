@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '../../components/AuthProvider.jsx'
 import Suggestions from '../../components/Suggestions.jsx'
+import { useSiteContent } from '../../components/SiteContentProvider.jsx'
 
 const STATUS_STYLE = {
   paid: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 shadow-sm',
@@ -36,6 +37,7 @@ async function fetchPage(page) {
 
 export default function BookingsPage() {
   const { user, loading: authLoading } = useAuth()
+  const { bookingpages: bp } = useSiteContent()
   const router = useRouter()
 
   const [bookings, setBookings] = useState([])
@@ -155,17 +157,17 @@ export default function BookingsPage() {
 
         <div className="mt-10 space-y-8">
           {loading && (
-            <p className="text-sm font-medium tracking-wide text-slate-500">Retrieving passes…</p>
+            <p className="text-sm font-medium tracking-wide text-slate-500">{bp.ticketsLoadingText}</p>
           )}
 
           {!loading && bookings.length === 0 && (
             <div className="border-2 border-dashed border-slate-300 bg-white/60 p-12 text-center backdrop-blur-xl shadow-lg shadow-slate-200/40">
-              <p className="text-sm font-medium text-slate-500">You haven&apos;t booked a show yet.</p>
+              <p className="text-sm font-medium text-slate-500">{bp.ticketsEmptyText}</p>
               <Link
                 href="/events"
                 className="mt-6 inline-block bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-600 px-8 py-3 text-xs font-black uppercase tracking-widest text-white shadow-md shadow-pink-500/25 transition-transform hover:-translate-y-0.5 active:translate-y-0"
               >
-                Explore Events
+                {bp.ticketsEmptyButton}
               </Link>
             </div>
           )}
@@ -260,7 +262,7 @@ export default function BookingsPage() {
                           Entry used
                         </span>
                       ) : (
-                        <p className="text-xs font-medium text-slate-500">Show this QR at the entrance.</p>
+                        <p className="text-xs font-medium text-slate-500">{bp.qrNote}</p>
                       )}
                       <a
                         href={`/api/v1/bookings/${booking._id}/ticket`}

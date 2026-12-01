@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '../../../components/AuthProvider.jsx'
@@ -54,8 +54,8 @@ function FieldEditor({ field, value, onChange, id }) {
     )
   }
 
-  if (type === 'image') {
-    return <MediaField id={id} label={label} kind="image" value={value} onChange={onChange} />
+  if (type === 'image' || type === 'video') {
+    return <MediaField id={id} label={label} kind={type} value={value} onChange={onChange} />
   }
 
   if (type === 'textarea') {
@@ -268,9 +268,12 @@ export default function SiteContentAdminPage() {
         <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
           {/* section list */}
           <nav className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label="Site sections">
-            {SCHEMA.map((s) => (
+            {SCHEMA.map((s, idx) => (
+              <Fragment key={s.key}>
+                {(idx === 0 || SCHEMA[idx - 1].group !== s.group) && (
+                  <p className="hidden px-1 pt-3 text-[11px] font-black uppercase tracking-widest text-zinc-400 first:pt-0 lg:block">{s.group}</p>
+                )}
               <button
-                key={s.key}
                 type="button"
                 onClick={() => switchSection(s.key)}
                 className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-bold transition-colors ${
@@ -282,6 +285,7 @@ export default function SiteContentAdminPage() {
                   <span className="h-2 w-2 rounded-full bg-[#FF6B5B]" title="Customised from the dashboard" />
                 )}
               </button>
+              </Fragment>
             ))}
           </nav>
 

@@ -62,8 +62,8 @@ export default function CineFooter() {
       <div className="cine-cta">
         <h2>{words.join(' ')} <strong>{last}</strong></h2>
         <div className="cine-cta-links">
-          <Link href={nav.ctaHref || '/events'}>{nav.ctaLabel || 'Browse events'}</Link>
-          <Link href="/collab">Collab with us</Link>
+          {f.ctaPrimaryLabel && <Link href={f.ctaPrimaryHref || '/events'}>{f.ctaPrimaryLabel}</Link>}
+          {f.ctaSecondaryLabel && <Link href={f.ctaSecondaryHref || '/collab'}>{f.ctaSecondaryLabel}</Link>}
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export default function CineFooter() {
                   )}
                 </a>
               )}
-              <a href="#top" className="cine-mono cine-social" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Back to top ↑</a>
+              <a href="#top" className="cine-mono cine-social" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{f.backToTopLabel}</a>
             </div>
             <p className="cine-foot-small">{f.copyright}</p>
             <p className="cine-foot-small cine-foot-by mt-2">{f.presentedBy}</p>
@@ -100,7 +100,7 @@ export default function CineFooter() {
                 className="cine-input"
               />
               <button type="submit" disabled={state === 'saving'} className="cine-btn dark shrink-0">
-                {state === 'saving' ? '…' : 'Join'}
+                {state === 'saving' ? '…' : f.joinLabel}
               </button>
             </div>
             {msg && <p role="status" className="cine-mono mt-4" style={{ opacity: state === 'error' ? 1 : 0.7 }}>{msg}</p>}
@@ -108,23 +108,26 @@ export default function CineFooter() {
 
           <div className="cine-foot-cols">
             <div>
-              <p className="cine-foot-head">Explore</p>
+              <p className="cine-foot-head">{f.exploreHeading}</p>
               {links.map((l) => <Link key={l.href} href={l.href} className="cine-foot-link">{l.label}</Link>)}
+              {(f.extraLinks || []).filter((l) => l.label && l.href).map((l, i) => <Link key={`x${i}`} href={l.href} className="cine-foot-link">{l.label}</Link>)}
             </div>
             <div>
-              <p className="cine-foot-head">Account</p>
-              <Link href="/bookings" className="cine-foot-link">My tickets</Link>
-              <Link href="/login" className="cine-foot-link">Sign in</Link>
+              <p className="cine-foot-head">{f.accountHeading}</p>
+              <Link href="/bookings" className="cine-foot-link">{nav.ticketsLabel}</Link>
+              <Link href="/login" className="cine-foot-link">{nav.signInLabel}</Link>
             </div>
           </div>
         </div>
 
         {/* giant logo from /public/logo.svg, cropped to its ink so it spans the full width */}
-        <Reveal from="up" duration={1.2} className="cine-wordmark">
-          <div className="cine-logo-crop" role="img" aria-label="QPIE">
-            <img src="/logo.svg" alt="" draggable={false} />
-          </div>
-        </Reveal>
+        {f.showWordmark && (
+          <Reveal from="up" duration={1.2} className="cine-wordmark">
+            <div className="cine-logo-crop" role="img" aria-label={nav.brand}>
+              <img src="/logo.svg" alt="" draggable={false} />
+            </div>
+          </Reveal>
+        )}
       </div>
     </footer>
   )

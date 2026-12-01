@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Navbar from '../Navbar.jsx'
-import Footer from '../Footer.jsx'
+import SiteFooter from '../cine/SiteFooter.jsx'
 import SectionHeading from '../ui/SectionHeading.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 import AlbumBook from './AlbumBook.jsx'
@@ -67,7 +67,7 @@ export default function AlbumPage() {
         </div>
       </section>
 
-      <Footer />
+      <SiteFooter />
     </main>
   )
 }

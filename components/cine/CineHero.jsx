@@ -2,16 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
-const POSTER =
-  'https://images.pexels.com/videos/12525562/pexels-photo-12525562.jpeg?auto=compress&cs=tinysrgb&w=1600'
-
-const VIDEO_SOURCES = [
-  'https://videos.pexels.com/video-files/12525562/12525562-uhd_2560_1440_60fps.mp4',
-  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
-]
+const FALLBACK_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
 
 export default function CineHero({ ready = true }) {
+  const { homepage: hp } = useSiteContent()
+  const POSTER = hp.heroPoster
+  const VIDEO_SOURCES = [hp.heroVideo, FALLBACK_VIDEO].filter(Boolean)
   const root = useRef(null)
   const bg = useRef(null)
   const tc = useRef(null)
@@ -71,14 +69,14 @@ export default function CineHero({ ready = true }) {
 
   return (
     <section ref={root} className="cine-hero cine-grain">
-      <div ref={bg} className="cine-hero-bg" style={{ backgroundImage: `url("${POSTER}")` }}>
-        {!failed && (
+      <div ref={bg} className="cine-hero-bg" style={POSTER ? { backgroundImage: `url("${POSTER}")` } : undefined}>
+        {!failed && VIDEO_SOURCES.length > 0 && (
           <video
             ref={video}
             key={VIDEO_SOURCES[src]}
             className="cine-hero-video"
             src={VIDEO_SOURCES[src]}
-            poster={POSTER}
+            poster={POSTER || undefined}
             autoPlay
             muted
             loop
@@ -99,13 +97,13 @@ export default function CineHero({ ready = true }) {
 
       <div className="cine-wrap relative z-10 pb-20 pt-40">
         <h1 className="cine-h" style={{ fontSize: 'clamp(54px, 13vw, 190px)' }}>
-          <span className="cine-line cine-hero-line"><span>QPIE</span></span>
-          <span className="cine-line cine-hero-line"><span style={{ opacity: 0.55 }}>Digital</span></span>
+          <span className="cine-line cine-hero-line"><span>{hp.heroTitleA}</span></span>
+          <span className="cine-line cine-hero-line"><span style={{ opacity: 0.55 }}>{hp.heroTitleB}</span></span>
         </h1>
         <p className="cine-hero-fade mt-6 max-w-[34ch] text-[19px] leading-snug text-white/85 md:text-[24px]">
-          Lights. Stage. Seats. Live shows across the city — pick your seat, pay securely, and walk in with a booking code.
+          {hp.heroText}
         </p>
-        <a href="#cine-work" className="cine-btn cine-hero-fade mt-9">Scroll ↓</a>
+        <a href="#cine-work" className="cine-btn cine-hero-fade mt-9">{hp.heroButtonLabel}</a>
       </div>
     </section>
   )

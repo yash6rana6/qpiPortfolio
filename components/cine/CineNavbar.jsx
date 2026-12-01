@@ -58,15 +58,30 @@ export default function CineNavbar() {
   return (
     <>
       <header className="cine-nav" data-solid={solid || open}>
-        <Link href="/" className="cine-brand" aria-label="QPIE home">
-          <ReelIcon /> QPIE
+        <Link href="/" className="cine-brand" aria-label={`${nav.brand} home`}>
+          <ReelIcon /> {nav.brand}
         </Link>
         <nav className="cine-nav-links" aria-label="Primary">
           {links.slice(0, 5).map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
         </nav>
-        <button type="button" className="cine-menu-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? 'Close' : 'Menu'}
-        </button>
+        <div className="cine-nav-right">
+          {!loading && (
+            <div className="cine-nav-auth">
+              {user ? (
+                <>
+                  <Link href="/bookings">{nav.ticketsLabel}</Link>
+                  {user.role === 'admin' && <Link href="/admin">Admin</Link>}
+                  <button type="button" onClick={handleLogout}>{nav.signOutLabel}</button>
+                </>
+              ) : (
+                <Link href="/login" className="cine-signin">{nav.signInLabel}</Link>
+              )}
+            </div>
+          )}
+          <button type="button" className="cine-menu-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            {open ? nav.closeLabel : nav.menuLabel}
+          </button>
+        </div>
       </header>
 
       <div className="cine-overlay" data-open={open} aria-hidden={!open}>
@@ -79,17 +94,17 @@ export default function CineNavbar() {
           ))}
           {!loading && user && (
             <>
-              <Link href="/bookings" className="cine-big" tabIndex={open ? 0 : -1}><span>→</span>My tickets</Link>
+              <Link href="/bookings" className="cine-big" tabIndex={open ? 0 : -1}><span>→</span>{nav.ticketsLabel}</Link>
               {user.role === 'admin' && <Link href="/admin" className="cine-big" tabIndex={open ? 0 : -1}><span>→</span>Admin</Link>}
             </>
           )}
         </nav>
-        <div className="cine-mono mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="cine-mono cine-overlay-foot mt-8 flex flex-wrap items-center justify-between gap-4">
           <Link href={nav.ctaHref || '/events'} className="cine-btn" tabIndex={open ? 0 : -1}>{nav.ctaLabel} ↗</Link>
           {!loading && (user ? (
-            <button type="button" className="cine-mono" style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer' }} onClick={handleLogout}>Sign out</button>
+            <button type="button" className="cine-mono" style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer' }} onClick={handleLogout}>{nav.signOutLabel}</button>
           ) : (
-            <Link href="/login" className="cine-mono" tabIndex={open ? 0 : -1}>Sign in</Link>
+            <Link href="/login" className="cine-mono" tabIndex={open ? 0 : -1}>{nav.signInLabel}</Link>
           ))}
         </div>
       </div>

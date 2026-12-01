@@ -12,6 +12,7 @@ import BookingConfirmed from '../../components/booking/BookingConfirmed.jsx'
 import { startCheckout } from '../../lib/checkout.js'
 import { useEvent, useSeats } from '../../lib/hooks.js'
 import { hasSeatMap, MAX_SEATS_PER_BOOKING } from '../../lib/seats.js'
+import { useSiteContent } from '../../components/SiteContentProvider.jsx'
 
 function SectionLabel({ children }) {
   return (
@@ -24,6 +25,7 @@ function SectionLabel({ children }) {
 
 function BookShow() {
   const { user, loading: authLoading } = useAuth()
+  const { bookingpages: bp } = useSiteContent()
   const router = useRouter()
   const eventId = useSearchParams().get('event')
 
@@ -100,7 +102,7 @@ function BookShow() {
       },
       onCancel: () => {
         setStatus('idle')
-        setMessage('Payment was cancelled. Your seats are still available.')
+        setMessage(bp.paymentCancelledText)
         // The server frees my hold a moment after the window closes; keep my picks until then.
         setTimeout(() => {
           mySeats.current = new Set()
@@ -135,7 +137,7 @@ function BookShow() {
   return (
     <main className="min-h-screen bg-[#F8F6F2] pb-40 text-ink">
       <BookingHeader
-        title={event?.title || 'Book tickets'}
+        title={event?.title || bp.headerFallbackTitle}
         subtitle={[event?.venue, event?.city].filter(Boolean).join(', ')}
         backHref={event ? `/events/${event._id}` : '/events'}
       />
@@ -143,7 +145,7 @@ function BookShow() {
       <div className="mx-auto max-w-3xl px-5 pt-10 md:px-0">
         {!authLoading && !user && (
           <p className="mb-8 rounded-xl border border-ocean/30 bg-ocean/10 px-4 py-3 text-sm text-ocean">
-            Sign in to hold seats and get your ticket code — you can still look around first.
+            {bp.signInNotice}
           </p>
         )}
 
@@ -152,14 +154,14 @@ function BookShow() {
         {event && (
           <div className="space-y-12">
             <section className="space-y-6">
-              <SectionLabel>Your show</SectionLabel>
+              <SectionLabel>{bp.yourShowLabel}</SectionLabel>
               <ShowDateCard event={event} />
             </section>
 
             <section className="space-y-6">
-              <SectionLabel>{mapped ? 'Choose your seats' : 'Choose tickets'}</SectionLabel>
+              <SectionLabel>{mapped ? bp.chooseSeatsLabel : bp.chooseTicketsLabel}</SectionLabel>
 
-              {soldOut && <p className="rounded-xl bg-ink/5 px-4 py-3 text-sm font-semibold text-ink/60">This show is sold out.</p>}
+              {soldOut && <p className="rounded-xl bg-ink/5 px-4 py-3 text-sm font-semibold text-ink/60">{bp.soldOutText}</p>}
 
               {mapped ? (
                 seatsLoading ? (

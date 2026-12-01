@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from '../../lib/motion.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 export default function CinePreloader({ onComplete }) {
+  const { homepage: hp } = useSiteContent()
   const [n, setN] = useState(0)
   const root = useRef(null)
   const done = useRef(false)
@@ -26,9 +28,9 @@ export default function CinePreloader({ onComplete }) {
 
   return (
     <div ref={root} className="cine-pre cine-root" role="status" aria-label="Loading">
-      <div className="cine-mono flex justify-between"><span>QPIE Digital</span><span>Loading reel</span></div>
+      <div className="cine-mono flex justify-between"><span>{hp.preloaderLeft}</span><span>{hp.preloaderRight}</span></div>
       <div className="cine-pre-num">{String(n).padStart(3, '0')}</div>
-      <div className="cine-mono flex justify-between"><span>● REC</span><span>Roll 01 / Scene 01</span></div>
+      <div className="cine-mono flex justify-between"><span>{hp.preloaderBottomLeft}</span><span>{hp.preloaderBottomRight}</span></div>
     </div>
   )
 }

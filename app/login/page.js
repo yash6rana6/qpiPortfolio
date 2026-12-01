@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '../../components/AuthProvider.jsx'
+import { useSiteContent } from '../../components/SiteContentProvider.jsx'
 
 const inputClass =
   'w-full border-b border-white/20 bg-transparent py-2 text-sm text-white outline-none transition-colors focus:border-white placeholder-white/40'
@@ -25,6 +26,7 @@ async function postJson(url, payload) {
 
 function LoginForm() {
   const { user, loading: authLoading, login, register, refresh } = useAuth()
+  const { bookingpages: bp } = useSiteContent()
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -253,7 +255,7 @@ function LoginForm() {
               'Reset password'
             ) : (
               <>
-                <span>Welcome to</span>
+                <span>{bp.loginWelcome}</span>
                 <img
                   src="/logo.svg"
                   alt="QPIE"

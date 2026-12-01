@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion.js'
 
 /** Statement whose words light up one by one as you scroll past. */
-export default function CineIntro({ text }) {
+export default function CineIntro({ text, label = 'About' }) {
   const root = useRef(null)
   const words = String(text || '').split(/\s+/).filter(Boolean)
 
@@ -21,7 +21,7 @@ export default function CineIntro({ text }) {
 
   return (
     <section ref={root} className="cine-dark cine-wrap py-28 md:py-40">
-      <p className="cine-mono mb-8 opacity-60">( 01 ) About</p>
+      <p className="cine-mono mb-8 opacity-60">( 01 ) {label}</p>
       <p className="cine-intro-text cine-h" style={{ textTransform: 'none', lineHeight: 1.12 }}>
         {words.map((w, i) => (
           <span key={i} className="cine-word">{w} </span>

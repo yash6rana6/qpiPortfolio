@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import { formatDate, formatPrice, pad } from '../../lib/utils.js'
 import { optimizedImage } from '../../lib/media.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 const ARTS = ['cine-art-glow', 'cine-art-stripes', 'cine-art-grid']
 const PLACEHOLDERS = [
@@ -46,6 +47,7 @@ function Card({ ev, i }) {
 }
 
 export default function CineWork({ events = [], loading }) {
+  const { homepage: hp } = useSiteContent()
   const ref = useRef(null)
   const drag = useRef({ down: false, moved: false, x: 0, left: 0 })
   const list = events.length ? events : loading ? [] : PLACEHOLDERS
@@ -80,10 +82,10 @@ export default function CineWork({ events = [], loading }) {
     <section id="cine-work" className="cine-dark py-24 md:py-36">
       <div className="cine-wrap mb-10 flex items-end justify-between gap-6">
         <div>
-          <h2 className="cine-h" style={{ fontSize: 'clamp(44px, 9vw, 130px)' }}>Upcoming<br />shows</h2>
-          <p className="cine-mono mt-6 opacity-60">( 03 ) Drag the page — scroll →</p>
+          <h2 className="cine-h" style={{ fontSize: 'clamp(44px, 9vw, 130px)' }}>{hp.workTitleA}<br />{hp.workTitleB}</h2>
+          <p className="cine-mono mt-6 opacity-60">( 03 ) {hp.workHint}</p>
         </div>
-        <div className="hidden md:block"><Link href="/events" className="cine-btn">All events ↗</Link></div>
+        <div className="hidden md:block"><Link href="/events" className="cine-btn">{hp.workButtonLabel}</Link></div>
       </div>
 
       <div
@@ -100,7 +102,7 @@ export default function CineWork({ events = [], loading }) {
         <div className="shrink-0" style={{ width: 'clamp(8px, 3vw, 40px)' }} />
       </div>
 
-      <div className="cine-wrap mt-8 md:hidden"><Link href="/events" className="cine-btn">All events ↗</Link></div>
+      <div className="cine-wrap mt-8 md:hidden"><Link href="/events" className="cine-btn">{hp.workButtonLabel}</Link></div>
     </section>
   )
 }

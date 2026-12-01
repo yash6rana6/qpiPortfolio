@@ -3,16 +3,18 @@
 import Link from 'next/link'
 import { useAuth } from '../AuthProvider.jsx'
 import { initials } from '../../lib/utils.js'
+import { useSiteContent } from '../SiteContentProvider.jsx'
 
 /** White top bar like the District flow: logo · event title + venue · account. */
 export default function BookingHeader({ title, subtitle, backHref = '/' }) {
   const { user, loading } = useAuth()
+  const { nav } = useSiteContent()
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/5 bg-white/95 backdrop-blur">
       <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-3 md:px-8">
         <Link href={backHref} className="font-display text-2xl font-black tracking-tight text-ink">
-          QPIE
+          {nav.brand}
         </Link>
 
         <div className="min-w-0 text-center">
@@ -23,8 +25,8 @@ export default function BookingHeader({ title, subtitle, backHref = '/' }) {
         {!loading && user ? (
           <Link
             href="/bookings"
-            aria-label="My tickets"
-            title="My tickets"
+            aria-label={nav.ticketsLabel}
+            title={nav.ticketsLabel}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-xs font-bold text-white"
           >
             {initials(user.name) || 'U'}
@@ -34,7 +36,7 @@ export default function BookingHeader({ title, subtitle, backHref = '/' }) {
             href="/login?next=%2Fevents"
             className="rounded-full border border-ink/15 px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
           >
-            Sign in
+            {nav.signInLabel}
           </Link>
         )}
       </div>
