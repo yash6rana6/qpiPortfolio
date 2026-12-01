@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@800;900&family=Special+Elite&display=swap');
+
+/*
+  Recent page — vintage scrapbook theme. Everything is prefixed `scrap-`; no element selectors.
+  (`.cine-root.scrap-page` just overrides the black default of the cine root on this page.)
+*/
+
+.cine-root.scrap-page {
+  --red: #b3261e;
+  --cream: #f1e4c3;
+  --tan: #cfc6a4;
+  --ink: #17120a;
+  background: var(--tan);
+  color: var(--ink);
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.scrap-page button { font-family: inherit; }
+
+.scrap-h { font-family: 'Playfair Display', 'Times New Roman', serif; font-weight: 900; text-transform: uppercase; line-height: 0.9; letter-spacing: -0.01em; }
+.scrap-script { font-family: 'Caveat', 'Brush Script MT', cursive; font-weight: 700; color: var(--red); line-height: 1; }
+.scrap-wrap { padding-inline: clamp(20px, 5vw, 72px); }
+
+.scrap-cream { background: var(--cream); }
+.scrap-grid {
+  background-image: linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.scrap-dark {
+  background-color: #0e0d0b; color: #f6ecd3;
+  background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+/* ---------- animations ---------- */
+@keyframes scrap-up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.scrap-in { animation: scrap-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: var(--d, 0s); }
+@keyframes scrap-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes scrap-flap { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.3); } }
+@keyframes scrap-sway {
+  0%, 100% { transform: rotate(calc(var(--r) - 1.4deg)); }
+  50% { transform: rotate(calc(var(--r) + 1.4deg)); }
+}
+@keyframes scrap-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+
+/* ---------- hero ---------- */
+.scrap-hero-wrap { background: var(--tan); padding: 14px 14px 0; }
+.scrap-hero {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; min-height: min(96svh, 900px);
+  background-color: #0d0c0a;
+  background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px), radial-gradient(ellipse at 70% 30%, rgba(179,38,30,0.22), transparent 55%);
+  background-size: 34px 34px, 34px 34px, 100% 100%;
+  --mx: 0; --my: 0;
+}
+.scrap-hero-inner {
+  position: relative; z-index: 2; flex: 1; display: grid; gap: 40px; align-items: center;
+  padding: 130px clamp(20px, 5vw, 72px) 30px;
+}
+@media (min-width: 1000px) { .scrap-hero-inner { grid-template-columns: 1.1fr 1fr; } }
+
+.scrap-circled { position: relative; display: inline-block; color: #f6ecd3; }
+.scrap-circled svg { position: absolute; left: -9%; top: -22%; width: 118%; height: 146%; overflow: visible; pointer-events: none; }
+.scrap-circled path { fill: none; stroke: #e0392b; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: scrap-draw 1.5s 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards; vector-effect: non-scaling-stroke; }
+
+.scrap-btn {
+  display: inline-flex; align-items: center; gap: 14px; width: fit-content; cursor: pointer; border: 0;
+  background: #f6ecd3; color: #111; border-radius: 999px; padding: 7px 7px 7px 22px;
+  font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s;
+}
+.scrap-btn i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: #111; color: #f6ecd3; display: grid; place-items: center; transition: transform 0.4s; }
+.scrap-page .scrap-btn { color: #111; }
+.scrap-btn:hover { transform: translateY(-2px); }
+.scrap-btn:hover i { transform: rotate(45deg); }
+.scrap-note .scrap-btn { background: #111; color: #f6ecd3; }
+.scrap-note .scrap-btn i { background: #f6ecd3; color: #111; }
+.scrap-btn.sm { padding: 5px 5px 5px 16px; font-size: 11px; }
+.scrap-btn.sm i { width: 28px; height: 28px; }
+.scrap-note .scrap-btn.ghost { background: transparent; color: #111; border: 1px solid #111; padding: 10px 16px; }
+
+/* collage */
+.scrap-collage { position: relative; height: clamp(400px, 46vw, 580px); }
+.scrap-layer { position: absolute; transition: transform 0.35s ease-out; transform: translate(calc(var(--mx) * var(--k) * -1px), calc(var(--my) * var(--k) * -1px)); }
+.scrap-layer.l1 { left: 2%; top: 2%; z-index: 2; }
+.scrap-layer.l2 { left: 38%; top: 16%; z-index: 4; }
+.scrap-layer.l3 { left: 5%; top: 50%; z-index: 3; }
+.scrap-layer.l4 { right: 2%; top: -2%; z-index: 6; width: clamp(64px, 9vw, 104px); }
+.scrap-layer.l5 { right: 0; bottom: 4%; z-index: 5; }
+@media (max-width: 640px) {
+  .scrap-collage .scrap-pol { width: calc(var(--w) * 0.7); }
+  .scrap-collage { height: 400px; }
+}
+.scrap-butterfly { width: 100%; height: auto; overflow: visible; animation: scrap-float 4.5s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.4)); transform: rotate(14deg); }
+.scrap-butterfly .flap { transform-box: fill-box; transform-origin: right center; animation: scrap-flap 0.9s ease-in-out infinite; }
+.scrap-ticket {
+  background: #c23a2b; color: #f6ecd3; padding: 14px 34px; text-align: center; transform: rotate(7deg); text-transform: uppercase;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle at 0 50%, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 9px, #000 9.5px) right / 51% 100% no-repeat;
+  box-shadow: inset 0 0 0 3px rgba(246,236,211,0.0);
+}
+.scrap-ticket b { display: block; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 22px; letter-spacing: 0.06em; }
+.scrap-ticket span { font-size: 11px; letter-spacing: 0.2em; opacity: 0.85; border-top: 1px dashed rgba(246,236,211,0.6); display: block; margin-top: 6px; padding-top: 6px; }
+
+/* stats */
+.scrap-stats { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 20px clamp(28px, 6vw, 90px); padding: 20px clamp(20px, 5vw, 72px) 84px; }
+.scrap-stats div { display: flex; flex-direction: column; gap: 6px; }
+.scrap-stats b { font-size: clamp(54px, 9vw, 120px); color: #b3261e; text-shadow: 0 0 1px rgba(255,255,255,0.1); font-variant-numeric: tabular-nums; }
+.scrap-stats span { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #f6ecd3; opacity: 0.75; }
+.scrap-torn-strip { position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; background: var(--cream); z-index: 3; }
+
+/* ---------- polaroid ---------- */
+.scrap-pol {
+  position: relative; display: block; width: var(--w, 220px); padding: 12px 12px 16px; flex: 0 0 auto;
+  background: #fbf7ec; color: #1a1409; text-decoration: none; transform: rotate(var(--r, 0deg));
+  box-shadow: 0 16px 26px -10px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.25);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s;
+}
+.scrap-pol:hover { transform: rotate(0deg) translateY(-8px) scale(1.04); z-index: 8; box-shadow: 0 26px 34px -12px rgba(0,0,0,0.65); animation: none; }
+.scrap-pol-photo { aspect-ratio: 1 / 1.05; background-size: cover; background-position: center; background-color: #2a2418; filter: sepia(0.38) contrast(1.05) saturate(0.9); transition: filter 0.6s; }
+.scrap-pol:hover .scrap-pol-photo { filter: none; }
+.scrap-pol-photo.empty { display: grid; place-items: center; background-image: repeating-linear-gradient(45deg, #2a2418 0 8px, #322b1d 8px 16px); color: #cdbf9a; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; }
+.scrap-pol-cap { font-size: 26px; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scrap-pol-meta { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.scrap-tape {
+  position: absolute; top: -13px; left: 50%; width: 88px; height: 26px; z-index: 2; pointer-events: none;
+  transform: translateX(-50%) rotate(var(--tr, -3deg)); background: rgba(222, 202, 150, 0.82);
+  clip-path: polygon(0 0, 3% 12%, 0 25%, 3% 38%, 0 50%, 3% 62%, 0 75%, 3% 88%, 0 100%, 100% 100%, 97% 88%, 100% 75%, 97% 62%, 100% 50%, 97% 38%, 100% 25%, 97% 12%, 100% 0);
+}
+.scrap-peg { position: absolute; top: -26px; left: 50%; width: 15px; height: 40px; transform: translateX(-50%); z-index: 3; border-radius: 3px; background: linear-gradient(90deg, #c9a066, #a47b42 60%, #8c6633); box-shadow: 0 2px 3px rgba(0,0,0,0.35); }
+.scrap-peg::after { content: ''; position: absolute; left: 50%; top: 14px; bottom: 4px; width: 2px; background: rgba(0,0,0,0.35); transform: translateX(-50%); }
+
+/* ---------- clothesline ---------- */
+.scrap-line { overflow-x: auto; scrollbar-width: none; cursor: grab; -webkit-overflow-scrolling: touch; }
+.scrap-line::-webkit-scrollbar { display: none; }
+.scrap-line[data-dragging='true'] { cursor: grabbing; }
+.scrap-line-track { position: relative; display: flex; gap: 38px; width: max-content; min-width: 100%; padding: 74px clamp(20px, 5vw, 72px) 40px; }
+.scrap-line-track::before { content: ''; position: absolute; left: 0; right: 0; top: 56px; height: 2px; background: #3b2f1c; box-shadow: 0 4px 4px rgba(0,0,0,0.18); }
+.scrap-pol.hang { transform-origin: 50% -26px; animation: scrap-sway 5.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.scrap-pol.hang:hover { transform: rotate(0deg) translateY(-4px) scale(1.03); }
+
+/* ---------- sticky notes ---------- */
+.scrap-notes { display: grid; gap: 52px 34px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.scrap-note-wrap { position: relative; filter: drop-shadow(0 14px 12px rgba(0,0,0,0.45)); transform: rotate(var(--r, 0deg)); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.scrap-note-wrap:hover { transform: rotate(0deg) translateY(-6px); }
+.scrap-note { position: relative; background: var(--c, #fbe58a); color: var(--ink, #17120a); padding: 42px 26px 52px; min-height: 300px; }
+.scrap-note-num { position: absolute; top: 8px; right: 18px; font-size: 62px; transform: rotate(-7deg); opacity: 0.9; }
+.scrap-note-meta { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; margin-bottom: 10px; padding-right: 64px; }
+.scrap-note-text { margin-top: 14px; font-size: 14px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.scrap-note p { font-size: 14px; line-height: 1.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scrap-in, .scrap-butterfly, .scrap-butterfly .flap, .scrap-pol.hang, .scrap-circled path { animation: none !important; }
+  .scrap-circled path { stroke-dashoffset: 0; }
+}
+
+/* nav over the framed hero: no grey smear on the tan frame; solid bar once scrolled */
+.scrap-page .cine-nav:not([data-solid='true']) { background: none; }
+.scrap-page a { color: inherit; text-decoration: none; }
+
+.scrap-script { margin-bottom: 8px; }
+@media (max-width: 640px) {
+  .scrap-ticket { padding: 9px 20px; }
+  .scrap-ticket b { font-size: 16px; }
+  .scrap-ticket span { font-size: 9px; }
+  .scrap-layer.l5 { bottom: 0; right: -4px; }
+}

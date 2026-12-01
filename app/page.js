@@ -1,53 +1,41 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import Preloader from '../components/Preloader.jsx'
-import Navbar from '../components/Navbar.jsx'
-import LucknowNews from '../components/LucknowNews.jsx'
-import Hero from '../components/Hero.jsx'
-import Gallery from '../components/Gallery.jsx'
-import RecentEvents from '../components/RecentEvents.jsx'
-import LifeAtQpie from '../components/LifeAtQpie.jsx'
-import Footer from '../components/Footer.jsx'
+import { useState } from 'react'
+import './cine.css'
+import CinePreloader from '../components/cine/CinePreloader.jsx'
+import CineNavbar from '../components/cine/CineNavbar.jsx'
+import CineHero from '../components/cine/CineHero.jsx'
+import CineMarquee from '../components/cine/CineMarquee.jsx'
+import CineIntro from '../components/cine/CineIntro.jsx'
+import CineServices from '../components/cine/CineServices.jsx'
+import CineWork from '../components/cine/CineWork.jsx'
+import CineStrip from '../components/cine/CineStrip.jsx'
+import CineReel from '../components/cine/CineReel.jsx'
+import CineQuote from '../components/cine/CineQuote.jsx'
+import CineFooter from '../components/cine/CineFooter.jsx'
+import { useEvents } from '../lib/hooks.js'
+import { useSiteContent } from '../components/SiteContentProvider.jsx'
 
+// Home page — cinematic theme. All styling lives in cine.css (cine-* classes only),
+// and nothing shared with /about (Navbar, Footer, globals.css) is modified.
 export default function Home() {
   const [loading, setLoading] = useState(true)
-  const [tone, setTone] = useState('solid')
-  const newsRef = useRef(null)
-
-  // Navbar: light bar while the sand-coloured news section is under it, floating overlay once the dark hero arrives.
-  useEffect(() => {
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const bottom = newsRef.current?.getBoundingClientRect().bottom ?? 0
-      setTone(bottom > 70 ? 'solid' : 'overlay')
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [])
+  const { home, about } = useSiteContent()
+  const { events, loading: eventsLoading } = useEvents({ slim: true, limit: 12 })
 
   return (
-    <main className="min-h-screen bg-sand text-ink">
-      {loading && <Preloader onComplete={() => setLoading(false)} />}
-      <Navbar tone={tone} />
-      {/* <div ref={newsRef}>
-        <LucknowNews ready={!loading} />
-      </div> */}
-      <Hero />
-      <Gallery />
-      <RecentEvents limit={2} />
-      <LifeAtQpie />
-      <Footer />
+    <main className="cine-root min-h-screen">
+      {loading && <CinePreloader onComplete={() => setLoading(false)} />}
+      <CineNavbar />
+      <CineHero ready={!loading} />
+      <CineMarquee items={about.marquee} />
+      <CineIntro text={about.heroIntro} />
+      <CineServices count={events.length} />
+      {home.showRecent && <CineWork events={events} loading={eventsLoading} />}
+      {home.showRecent && <CineStrip events={events} />}
+      <CineReel />
+      {home.showLife && <CineQuote label="Life at QPIE" text={home.lifeText} />}
+      <CineFooter />
     </main>
   )
 }
