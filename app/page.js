@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import './cine.css'
 import CinePreloader from '../components/cine/CinePreloader.jsx'
 import CineNavbar from '../components/cine/CineNavbar.jsx'
@@ -14,6 +14,7 @@ import CineReel from '../components/cine/CineReel.jsx'
 import CineQuote from '../components/cine/CineQuote.jsx'
 import CineFooter from '../components/cine/CineFooter.jsx'
 import { useEvents } from '../lib/hooks.js'
+import { eventPhase } from '../lib/events.js'
 import { useSiteContent } from '../components/SiteContentProvider.jsx'
 
 // Home page — cinematic theme. All styling lives in cine.css (cine-* classes only),
@@ -21,7 +22,17 @@ import { useSiteContent } from '../components/SiteContentProvider.jsx'
 export default function Home() {
   const { home, about, homepage: hp } = useSiteContent()
   const [loading, setLoading] = useState(!!hp.preloaderEnabled)
-  const { events, loading: eventsLoading } = useEvents({ slim: true, limit: 12 })
+  const { events, loading: eventsLoading } = useEvents({ slim: true, limit: 40 })
+
+  // "All shows" keeps the list exactly as before (newest first, 12). "Upcoming" is only today onwards, soonest first.
+  const allEvents = useMemo(() => events.slice(0, 12), [events])
+  const upcomingEvents = useMemo(() => {
+    const now = Date.now()
+    return events
+      .filter((e) => eventPhase(e, now) !== 'past')
+      .sort((a, b) => new Date(a.date || 8.64e15) - new Date(b.date || 8.64e15))
+      .slice(0, 12)
+  }, [events])
 
   return (
     <main className="cine-root min-h-screen">
@@ -30,9 +41,23 @@ export default function Home() {
       <CineHero ready={!loading} />
       {hp.showMarquee && <CineMarquee items={about.marquee} />}
       {hp.showIntro && <CineIntro label={hp.introLabel} text={hp.introText || about.heroIntro} />}
-      {hp.showServices && <CineServices count={events.length} />}
-      {hp.showWork && home.showRecent && <CineWork events={events} loading={eventsLoading} />}
-      {hp.showStrip && home.showRecent && <CineStrip events={events} />}
+      {hp.showServices && <CineServices count={allEvents.length} />}
+      {hp.showUpcoming && (
+        <CineWork
+          id="cine-upcoming"
+          events={upcomingEvents}
+          loading={eventsLoading}
+          titleA={hp.upcomingTitleA}
+          titleB={hp.upcomingTitleB}
+          label="03"
+          hint={hp.upcomingHint}
+          emptyText={hp.upcomingEmptyText}
+        />
+      )}
+      {hp.showWork && home.showRecent && (
+        <CineWork events={allEvents} loading={eventsLoading} label="04" compact={hp.showUpcoming} />
+      )}
+      {hp.showStrip && home.showRecent && <CineStrip events={allEvents} />}
       {hp.showReel && <CineReel />}
       {home.showLife && <CineQuote label={`${home.lifeTitleA} ${home.lifeTitleB}`.trim()} text={home.lifeText} />}
       <CineFooter />

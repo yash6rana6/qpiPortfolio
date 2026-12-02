@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
+import useAutoScroll from './useAutoScroll.js'
 import Link from 'next/link'
 import { formatDate, formatPrice, pad } from '../../lib/utils.js'
 import { optimizedImage } from '../../lib/media.js'
@@ -46,11 +47,22 @@ function Card({ ev, i }) {
   )
 }
 
-export default function CineWork({ events = [], loading }) {
+export default function CineWork({
+  events = [],
+  loading,
+  id = 'cine-work',
+  titleA,
+  titleB,
+  label = '03',
+  hint,
+  emptyText, // when set, an empty list shows this text instead of placeholder cards
+  compact = false
+}) {
   const { homepage: hp } = useSiteContent()
   const ref = useRef(null)
   const drag = useRef({ down: false, moved: false, x: 0, left: 0 })
-  const list = events.length ? events : loading ? [] : PLACEHOLDERS
+  const list = events.length ? events : loading ? [] : emptyText ? [] : PLACEHOLDERS
+  useAutoScroll(ref, hp.autoScroll && list.length > 1, list.length)
 
   const onDown = (e) => {
     if (e.pointerType === 'touch') return // touch already scrolls natively
@@ -79,14 +91,18 @@ export default function CineWork({ events = [], loading }) {
   }
 
   return (
-    <section id="cine-work" className="cine-dark py-24 md:py-36">
+    <section id={id} className={`cine-dark ${compact ? 'py-16 md:py-24' : 'py-24 md:py-36'}`}>
       <div className="cine-wrap mb-10 flex items-end justify-between gap-6">
         <div>
-          <h2 className="cine-h" style={{ fontSize: 'clamp(44px, 9vw, 130px)' }}>{hp.workTitleA}<br />{hp.workTitleB}</h2>
-          <p className="cine-mono mt-6 opacity-60">( 03 ) {hp.workHint}</p>
+          <h2 className="cine-h" style={{ fontSize: 'clamp(44px, 9vw, 130px)' }}>{titleA ?? hp.workTitleA}<br />{titleB ?? hp.workTitleB}</h2>
+          <p className="cine-mono mt-6 opacity-60">( {label} ) {hint ?? hp.workHint}</p>
         </div>
         <div className="hidden md:block"><Link href="/events" className="cine-btn">{hp.workButtonLabel}</Link></div>
       </div>
+
+      {emptyText && !loading && !list.length && (
+        <p className="cine-wrap cine-mono opacity-60">{emptyText}</p>
+      )}
 
       <div
         ref={ref}
@@ -97,6 +113,7 @@ export default function CineWork({ events = [], loading }) {
         onPointerUp={end}
         onPointerLeave={end}
         onClickCapture={onClickCapture}
+        hidden={!list.length}
       >
         {list.map((ev, i) => <Card key={ev._id} ev={ev} i={i} />)}
         <div className="shrink-0" style={{ width: 'clamp(8px, 3vw, 40px)' }} />

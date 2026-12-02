@@ -30,7 +30,6 @@ export default function CineFooter() {
   const [state, setState] = useState('idle') // idle | saving | done | error
   const [msg, setMsg] = useState('')
 
-  // "QPIE Digital is here" -> light weight lead-in + bold last word (like the reference)
   const words = String(f.heading || '').replace(/\s+/g, ' ').trim().split(' ')
   const last = words.pop()
   const icon = iconFor(f.socialUrl)
