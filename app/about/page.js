@@ -25,7 +25,7 @@ export default function AboutPage() {
         <AboutTeam />
         <AboutCta />
       </CrawlStage>
-      <SiteFooter />
+      <SiteFooter theme="plum" />
     </main>
   )
 }

@@ -23,7 +23,8 @@ function iconFor(url = '') {
   return null
 }
 
-export default function CineFooter() {
+// theme: 'dark' (default: home, recent, collab, events) | 'plum' (About page)
+export default function CineFooter({ theme = 'dark' }) {
   const { footer: f, nav } = useSiteContent()
   const links = nav.links.filter((l) => l.show && l.label && l.href)
   const [email, setEmail] = useState('')
@@ -56,7 +57,7 @@ export default function CineFooter() {
   }
 
   return (
-    <footer className="cine-footer">
+    <footer className="cine-footer" data-theme={theme}>
       {/* accent band */}
       <div className="cine-cta">
         <h2>{words.join(' ')} <strong>{last}</strong></h2>

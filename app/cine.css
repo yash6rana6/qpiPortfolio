@@ -212,9 +212,9 @@
 
 /* ---------- Quote + footer ---------- */
 .cine-quote { font-size: clamp(28px, 5vw, 68px); line-height: 1.08; text-transform: none; font-weight: 500; max-width: 24ch; }
-.cine-input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid rgba(0,0,0,0.5); padding: 14px 0; font-family: var(--cine-serif); font-size: 22px; color: #000; outline: none; border-radius: 0; }
-.cine-input::placeholder { color: rgba(0,0,0,0.4); }
-.cine-input:focus { border-bottom-color: #000; }
+.cine-input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--foot-line-strong, rgba(0,0,0,0.5)); padding: 14px 0; font-family: var(--cine-serif); font-size: 22px; color: var(--foot-fg, #000); outline: none; border-radius: 0; }
+.cine-input::placeholder { color: var(--foot-muted, rgba(0,0,0,0.4)); }
+.cine-input:focus { border-bottom-color: var(--foot-accent, #000); }
 .cine-foot-link { display: block; font-size: 18px; padding: 2px 0; opacity: 0.75; transition: opacity 0.2s, transform 0.3s; }
 .cine-foot-link:hover { opacity: 1; transform: translateX(6px); }
 
@@ -237,24 +237,58 @@
 .cine-nav { transition: background 0.35s, backdrop-filter 0.35s, border-color 0.35s; border-bottom: 1px solid transparent; }
 .cine-nav[data-solid='true'] { background: rgba(5, 5, 5, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-color: var(--cine-line); padding-block: 12px; }
 
-/* ---------- Footer: accent band + light body + giant wordmark ---------- */
-.cine-cta { background: var(--cine-accent); color: #0a0a0a; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px clamp(28px, 4vw, 56px); padding: clamp(26px, 4.5vh, 56px) clamp(20px, 5vw, 72px); text-align: center; flex: 0 0 auto; }
-.cine-cta h2 { font-family: var(--cine-serif); font-weight: 400; font-size: clamp(30px, min(5vw, 8vh), 76px); line-height: 1; letter-spacing: -0.01em; }
-.cine-cta h2 strong { font-weight: 700; }
+/* ---------- Footer: dark by default, themeable per page via data-theme ----------
+   Every colour comes from the --foot-* variables below, so a page can switch
+   the footer palette with <SiteFooter theme="plum" /> and nothing else. */
+.cine-footer {
+  --foot-bg: #0a0a0a;
+  --foot-band-bg: #111111;
+  --foot-fg: #f4f4f2;
+  --foot-band-fg: #f4f4f2;
+  --foot-muted: rgba(244, 244, 242, 0.4);
+  --foot-line: rgba(244, 244, 242, 0.14);
+  --foot-line-strong: rgba(244, 244, 242, 0.45);
+  --foot-accent: #ff2a85;
+  --foot-heading-font: var(--cine-serif);
+  --foot-heading-weight: 400;
+  --foot-heading-strong: 700;
+  --foot-label-font: var(--cine-mono);
+  background: var(--foot-bg);
+  color: var(--foot-fg);
+}
+/* About page: cream + plum + bold sans, same as the page itself */
+.cine-footer[data-theme='plum'] {
+  --foot-bg: #3d1a5b;
+  --foot-band-bg: #2f1348;
+  --foot-fg: #fff6e8;
+  --foot-band-fg: #fff6e8;
+  --foot-muted: rgba(255, 246, 232, 0.45);
+  --foot-line: rgba(255, 246, 232, 0.18);
+  --foot-line-strong: rgba(255, 246, 232, 0.5);
+  --foot-heading-font: 'Neue Montreal', 'Helvetica Neue', Arial, sans-serif;
+  --foot-heading-weight: 800;
+  --foot-heading-strong: 900;
+}
+.cine-cta { background: var(--foot-band-bg); color: var(--foot-band-fg); border-top: 1px solid var(--foot-line); border-bottom: 1px solid var(--foot-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px clamp(28px, 4vw, 56px); padding: clamp(26px, 4.5vh, 56px) clamp(20px, 5vw, 72px); text-align: center; flex: 0 0 auto; }
+.cine-cta h2 { font-family: var(--foot-heading-font); font-weight: var(--foot-heading-weight); font-size: clamp(30px, min(5vw, 8vh), 76px); line-height: 1; letter-spacing: -0.01em; }
+.cine-cta h2 strong { font-weight: var(--foot-heading-strong); color: var(--foot-accent); }
 .cine-cta-links { display: flex; gap: 28px; }
-.cine-cta-links a { font-family: var(--cine-serif); font-weight: 700; font-size: 21px; border-bottom: 2px solid #0a0a0a; padding-bottom: 2px; transition: background 0.25s, color 0.25s, padding 0.25s; }
-.cine-cta-links a:hover { background: #0a0a0a; color: var(--cine-accent); padding-inline: 8px; }
-.cine-foot-body { background: var(--cine-paper); color: #0a0a0a; padding-top: clamp(24px, 4vh, 44px); overflow: hidden; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.cine-cta-links a { font-family: var(--foot-heading-font); font-weight: 700; font-size: 21px; border-bottom: 2px solid var(--foot-accent); padding-bottom: 2px; transition: background 0.25s, color 0.25s, padding 0.25s; }
+.cine-cta-links a:hover { background: var(--foot-accent); color: #fff; padding-inline: 8px; }
+.cine-foot-body { background: var(--foot-bg); color: var(--foot-fg); padding-top: clamp(24px, 4vh, 44px); overflow: hidden; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.cine-footer .cine-btn.dark { color: var(--foot-fg); border-color: var(--foot-line-strong); }
+.cine-footer .cine-btn.dark:hover { background: var(--foot-accent); border-color: var(--foot-accent); color: #fff; }
+.cine-footer .cine-mono { font-family: var(--foot-label-font); }
 .cine-foot-grid { display: grid; gap: 28px; grid-template-columns: 1fr; flex: 0 0 auto; }
 @media (min-width: 900px) { .cine-foot-grid { grid-template-columns: 1fr 1.1fr 1fr; gap: 56px; } }
 .cine-foot-small { font-size: 16px; opacity: 0.6; }
 .cine-foot-head { font-family: var(--cine-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.5; margin-bottom: 14px; }
-.cine-social { display: inline-flex; align-items: center; color: #0a0a0a; transition: transform 0.3s, opacity 0.2s; opacity: 0.85; }
-.cine-social:hover { transform: translateY(-3px); opacity: 1; }
+.cine-social { display: inline-flex; align-items: center; color: var(--foot-fg, #0a0a0a); transition: transform 0.3s, opacity 0.2s; opacity: 0.85; }
+.cine-social:hover { transform: translateY(-3px); opacity: 1; color: var(--foot-accent, #0a0a0a); }
 .cine-wordmark { margin-top: clamp(14px, 3vh, 36px); padding-inline: clamp(8px, 2vw, 28px); padding-bottom: clamp(10px, 2vh, 24px); line-height: 0; }
-/* logo.svg is 1496x802 but its artwork is x 113-1409, y 174-628: crop to that box */
+/* logo.svg is 1496x802 but its artwork is x 113-1409, y 174-628: crop to that box (+2% safety margin so edges never clip) */
 .cine-logo-crop { position: relative; width: 100%; aspect-ratio: 1295.6 / 453.5; overflow: hidden; margin-inline: auto; }
-.cine-logo-crop img { position: absolute; display: block; max-width: none; height: auto; width: 115.47%; left: -8.725%; top: -38.43%; user-select: none; }
+.cine-logo-crop img { position: absolute; display: block; max-width: none; height: auto; width: 110.8%; left: -6.37%; top: -34.85%; user-select: none; }
 
 /* phones: logo sits at the very bottom of the footer */
 .cine-wordmark { margin-top: auto; padding-top: 20px; }
