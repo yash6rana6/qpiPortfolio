@@ -2,6 +2,7 @@
 
 import '../cine.css' // navbar / footer / video-modal classes (all cine-* scoped)
 import '../recent.css'
+import { caveat, playfair, specialElite } from './fonts.js'
 import CineNavbar from '../../components/cine/CineNavbar.jsx'
 import CineFooter from '../../components/cine/CineFooter.jsx'
 import ScrapHero from '../../components/scrap/ScrapHero.jsx'
@@ -16,7 +17,7 @@ export default function RecentPage() {
   const { recentpage: rp } = useSiteContent()
 
   return (
-    <main className="cine-root scrap-page min-h-screen">
+    <main className={`cine-root scrap-page min-h-screen ${caveat.variable} ${playfair.variable} ${specialElite.variable}`}>
       <CineNavbar />
       <ScrapHero events={events} loading={loading} />
       {rp.showGallery && <ScrapLine events={events} loading={loading} />}

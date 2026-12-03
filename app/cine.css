@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 /*
   Cinematic home theme. Every selector is prefixed `cine-` and nothing here touches
   html / body / element selectors, so it can never leak into /about or any other page.
@@ -12,8 +10,8 @@
   --cine-accent: #f2c230; /* film-marquee amber: the one warm accent on the B&W palette */
   --cine-line: rgba(255, 255, 255, 0.14);
   --cine-line-dark: rgba(0, 0, 0, 0.16);
-  --cine-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
-  --cine-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --cine-serif: var(--font-cormorant), 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --cine-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   background: var(--cine-black);
   color: #fff;
   font-family: var(--cine-serif);

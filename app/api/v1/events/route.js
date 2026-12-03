@@ -66,6 +66,8 @@ export async function GET(request) {
 
     const res = ok(result.items)
     if (result.total !== null) res.headers.set('X-Total-Count', String(result.total))
+    // Public list only (never the admin view): CDN / proxy may reuse it for a few seconds.
+    if (!adminView) res.headers.set('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60')
     return res
   } catch (err) {
     return fail(err)

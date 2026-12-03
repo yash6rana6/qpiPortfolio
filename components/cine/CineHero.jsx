@@ -3,24 +3,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion.js'
 import { useSiteContent } from '../SiteContentProvider.jsx'
+import { optimizedVideo } from '../../lib/media.js'
 
 const FALLBACK_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
 
 export default function CineHero({ ready = true }) {
   const { homepage: hp } = useSiteContent()
   const POSTER = hp.heroPoster
-  const VIDEO_SOURCES = [hp.heroVideo, FALLBACK_VIDEO].filter(Boolean)
+  const VIDEO_SOURCES = [optimizedVideo(hp.heroVideo), FALLBACK_VIDEO].filter(Boolean)
   const root = useRef(null)
   const bg = useRef(null)
   const tc = useRef(null)
   const video = useRef(null)
   const [src, setSrc] = useState(0)
   const [failed, setFailed] = useState(false)
+  // The video starts downloading only after the page itself has loaded, so it never competes with
+  // JS / fonts / the events request. Until then (and on phones / slow networks) the poster is shown.
+  const [armed, setArmed] = useState(false)
 
-  // Data Saver / slow connection: skip the big video and keep the poster
   useEffect(() => {
     const c = navigator.connection
-    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) setFailed(true)
+    const slow = c && (c.saveData || /(^|-)[23]g$/.test(c.effectiveType || ''))
+    const phone = window.matchMedia('(max-width: 767px)').matches
+    if (slow || phone) {
+      setFailed(true) // keep the poster, skip the big video
+      return
+    }
+    const arm = () => setArmed(true)
+    if (document.readyState === 'complete') {
+      const t = setTimeout(arm, 300)
+      return () => clearTimeout(t)
+    }
+    window.addEventListener('load', arm, { once: true })
+    return () => window.removeEventListener('load', arm)
   }, [])
 
   // play while the hero is on screen, pause when scrolled away
@@ -70,7 +85,7 @@ export default function CineHero({ ready = true }) {
   return (
     <section ref={root} className="cine-hero cine-grain">
       <div ref={bg} className="cine-hero-bg" style={POSTER ? { backgroundImage: `url("${POSTER}")` } : undefined}>
-        {!failed && VIDEO_SOURCES.length > 0 && (
+        {armed && !failed && VIDEO_SOURCES.length > 0 && (
           <video
             ref={video}
             key={VIDEO_SOURCES[src]}
@@ -81,7 +96,7 @@ export default function CineHero({ ready = true }) {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             onError={onVideoError}
           />
         )}

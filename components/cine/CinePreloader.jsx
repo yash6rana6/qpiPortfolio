@@ -14,13 +14,13 @@ export default function CinePreloader({ onComplete }) {
     const counter = { v: 0 }
     const tween = gsap.to(counter, {
       v: 100,
-      duration: 1.8,
+      duration: 1.1,
       ease: 'power2.inOut',
       onUpdate: () => setN(Math.round(counter.v)),
       onComplete: () => {
         if (done.current) return
         done.current = true
-        gsap.to(root.current, { yPercent: -100, duration: 0.9, ease: 'power4.inOut', delay: 0.1, onComplete })
+        gsap.to(root.current, { yPercent: -100, duration: 0.7, ease: 'power4.inOut', delay: 0.05, onComplete })
       }
     })
     return () => tween.kill()

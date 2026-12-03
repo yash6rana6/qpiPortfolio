@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './cine.css'
 import CinePreloader from '../components/cine/CinePreloader.jsx'
 import CineNavbar from '../components/cine/CineNavbar.jsx'
@@ -22,6 +22,14 @@ import { useSiteContent } from '../components/SiteContentProvider.jsx'
 export default function Home() {
   const { home, about, homepage: hp } = useSiteContent()
   const [loading, setLoading] = useState(!!hp.preloaderEnabled)
+
+  // Counter plays once per tab session: coming back to Home (or a reload) goes straight to the page.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('qpie-pre') === '1') setLoading(false)
+      else sessionStorage.setItem('qpie-pre', '1')
+    } catch {}
+  }, [])
   const { events, loading: eventsLoading } = useEvents({ slim: true, limit: 40 })
 
   // "All shows" keeps the list exactly as before (newest first, 12). "Upcoming" is only today onwards, soonest first.

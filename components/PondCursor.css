@@ -1,0 +1,73 @@
+/* Pond cursor: ring + dot follow the mouse, ripples spread like water. Desktop (fine pointer) only. */
+
+html.pond-on,
+html.pond-on *:not(input):not(textarea):not(select):not([contenteditable='true']) {
+  cursor: none !important;
+}
+
+.pond-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  overflow: hidden;
+  --pond: #ff6b5b;
+}
+
+.pond-ring,
+.pond-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+.pond-ring.is-visible,
+.pond-dot.is-visible { opacity: 1; }
+
+.pond-ring-i {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--pond);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+.pond-ring.is-hover .pond-ring-i {
+  transform: scale(1.6);
+  background-color: color-mix(in srgb, var(--pond) 14%, transparent);
+}
+.pond-ring.is-down .pond-ring-i { transform: scale(0.7); }
+
+.pond-dot-i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--pond);
+}
+
+/* water ripple: one thin ring that grows and fades */
+.pond-ripple {
+  position: absolute;
+  width: var(--s, 110px);
+  height: var(--s, 110px);
+  margin-left: calc(var(--s, 110px) / -2);
+  margin-top: calc(var(--s, 110px) / -2);
+  border-radius: 9999px;
+  border: 1.5px solid var(--pond);
+  opacity: 0;
+  animation: pond-expand var(--d, 900ms) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0ms) forwards;
+}
+
+@keyframes pond-expand {
+  0%   { transform: scale(0.15); opacity: 0.55; }
+  100% { transform: scale(1);    opacity: 0; }
+}
