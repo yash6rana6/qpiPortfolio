@@ -57,14 +57,14 @@ export default function MediaLibraryPage() {
     return () => clearTimeout(t)
   }, [user, authLoading, router, load, q])
 
-  if (authLoading || !user) return <main className="min-h-screen bg-[#FFFDF9]" />
+  if (authLoading || !user) return <main className="min-h-screen bg-page" />
 
   if (user.role !== 'admin') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFFDF9] px-6 text-zinc-800">
+      <main className="flex min-h-screen items-center justify-center bg-page px-6 text-fg">
         <div className="max-w-md text-center">
-          <h1 className="font-display text-3xl font-black text-zinc-900">This area is for organisers</h1>
-          <Link href="/" className="mt-8 inline-block rounded-xl bg-[#FF6B5B] px-6 py-3 text-sm font-bold text-white">Back to QPIE</Link>
+          <h1 className="font-display text-3xl font-black text-fg">This area is for organisers</h1>
+          <Link href="/" className="mt-8 inline-block rounded-xl bg-coral-deep px-6 py-3 text-sm font-bold text-white">Back to QPIE</Link>
         </div>
       </main>
     )
@@ -94,29 +94,29 @@ export default function MediaLibraryPage() {
   }
 
   const chip = (active) =>
-    `rounded-full px-3 py-1 text-xs font-bold transition-colors ${active ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`
+    `rounded-full px-3 py-1 text-xs font-bold transition-colors ${active ? 'bg-fg text-white' : 'bg-fg/5 text-fg/70 hover:bg-fg/10'}`
 
   return (
-    <main className="min-h-screen w-full bg-[#FFFDF9] px-6 py-12 text-zinc-800 md:px-16">
+    <main className="min-h-screen w-full bg-page px-6 py-12 text-fg md:px-16">
       <div className="flex items-center justify-between">
-        <Link href="/admin" className="text-xs font-semibold text-zinc-500 transition-colors hover:text-[#FF6B5B]">← Event dashboard</Link>
-        <span className="text-xs font-medium text-zinc-500">{user.name} · organiser</span>
+        <Link href="/admin" className="text-xs font-semibold text-fg/60 transition-colors hover:text-[#FF6B5B]">← Event dashboard</Link>
+        <span className="text-xs font-medium text-fg/60">{user.name} · organiser</span>
       </div>
 
-      <div className="mt-6 border-b border-orange-100 pb-6">
-        <h1 className="font-display text-4xl font-black text-zinc-900 md:text-5xl">Media library</h1>
-        <p className="mt-2 text-sm text-zinc-500">
+      <div className="mt-6 border-b border-sand-deep pb-6">
+        <h1 className="font-display text-4xl font-black text-fg md:text-5xl">Media library</h1>
+        <p className="mt-2 text-sm text-fg/60">
           Images and videos stored on Cloudinary. Pick them as an event&apos;s poster or video from the event form.
         </p>
       </div>
 
       {error && (
-        <p role="alert" className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{error}</p>
+        <p role="alert" className="mt-6 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-deep">{error}</p>
       )}
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr]">
-        <div className="h-fit rounded-3xl border border-orange-100 bg-white p-8 shadow-xl shadow-orange-500/5">
-          <h2 className="font-display text-xl font-black text-zinc-900">Upload</h2>
+        <div className="h-fit rounded-3xl border border-sand-deep bg-white p-8 shadow-xl shadow-fg/5">
+          <h2 className="font-display text-xl font-black text-fg">Upload</h2>
           <div className="mt-6">
             <MediaUploader folders={folders.map((f) => f.name)} defaultFolder={folder} onUploaded={() => load()} />
           </div>
@@ -132,7 +132,7 @@ export default function MediaLibraryPage() {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search by name…"
               aria-label="Search media by name"
-              className="ml-auto w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm outline-none focus:border-[#FF6B5B] md:w-56"
+              className="ml-auto w-full rounded-xl border border-line/15 bg-fg/[0.03] px-4 py-2 text-sm outline-none focus:border-[#FF6B5B] md:w-56"
             />
           </div>
 
@@ -145,17 +145,17 @@ export default function MediaLibraryPage() {
             ))}
           </div>
 
-          {loading && <p className="text-sm text-zinc-400">Loading…</p>}
+          {loading && <p className="text-sm text-fg/45">Loading…</p>}
           {!loading && items.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-orange-200 p-12 text-center text-sm font-medium text-zinc-400">
+            <div className="rounded-2xl border border-dashed border-sand-deep p-12 text-center text-sm font-medium text-fg/45">
               No files here yet. Upload your first one on the left.
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((m) => (
-              <div key={m._id} className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition-all hover:border-orange-300 hover:shadow-md">
-                <div className="relative aspect-[3/2] bg-zinc-100">
+              <div key={m._id} className="overflow-hidden rounded-2xl border border-sand-deep bg-white shadow-sm transition-all hover:border-mango/50 hover:shadow-md">
+                <div className="relative aspect-[3/2] bg-fg/5">
                   {m.resourceType === 'video' && playing === m._id ? (
                     <video src={m.url} controls autoPlay className="h-full w-full bg-black object-contain" />
                   ) : (
@@ -173,24 +173,24 @@ export default function MediaLibraryPage() {
                       )}
                     </>
                   )}
-                  <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black uppercase text-zinc-700">
+                  <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black uppercase text-fg/80">
                     {m.resourceType}
                   </span>
                 </div>
 
                 <div className="space-y-1 p-4">
-                  <p className="truncate font-display text-sm font-extrabold text-zinc-900">{m.name}</p>
-                  <p className="truncate text-xs text-zinc-500">📁 {m.folder}</p>
-                  <p className="text-xs text-zinc-400">
+                  <p className="truncate font-display text-sm font-extrabold text-fg">{m.name}</p>
+                  <p className="truncate text-xs text-fg/60">📁 {m.folder}</p>
+                  <p className="text-xs text-fg/45">
                     {[m.format?.toUpperCase(), formatBytes(m.bytes), m.width && m.height ? `${m.width}×${m.height}` : '', formatDuration(m.duration)]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
                   <div className="flex gap-2 pt-2">
-                    <button onClick={() => copyUrl(m)} className="flex-1 rounded-xl border border-orange-200 bg-orange-50/50 py-2 text-xs font-bold text-orange-600 hover:bg-orange-100">
+                    <button onClick={() => copyUrl(m)} className="flex-1 rounded-xl border border-sand-deep bg-sand/50 py-2 text-xs font-bold text-coral-deep hover:bg-sand-deep">
                       {copied === m._id ? 'Copied ✓' : 'Copy URL'}
                     </button>
-                    <button onClick={() => handleDelete(m)} className="rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100">
+                    <button onClick={() => handleDelete(m)} className="rounded-xl border border-coral/40 bg-coral/10 px-4 py-2 text-xs font-bold text-coral-deep hover:bg-coral/10">
                       Delete
                     </button>
                   </div>

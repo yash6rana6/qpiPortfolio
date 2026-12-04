@@ -6,14 +6,16 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '../../components/AuthProvider.jsx'
 import Suggestions from '../../components/Suggestions.jsx'
 import { useSiteContent } from '../../components/SiteContentProvider.jsx'
+import PageShell from '../../components/ui/PageShell.jsx'
+import PageHeader from '../../components/ui/PageHeader.jsx'
 
 const STATUS_STYLE = {
   paid: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 shadow-sm',
   created: 'border-amber-500/30 bg-amber-500/10 text-amber-700 shadow-sm',
   processing: 'border-sky-500/30 bg-sky-500/10 text-sky-700 shadow-sm',
-  refunded: 'border-slate-500/30 bg-slate-500/10 text-slate-600 shadow-sm',
+  refunded: 'border-line/30 bg-fg/10 text-fg/70 shadow-sm',
   refunding: 'border-sky-500/30 bg-sky-500/10 text-sky-700 shadow-sm',
-  failed: 'border-rose-500/30 bg-rose-500/10 text-rose-700 shadow-sm'
+  failed: 'border-coral/40 bg-coral/10 text-coral-deep shadow-sm'
 }
 
 const STATUS_LABEL = {
@@ -84,7 +86,7 @@ export default function BookingsPage() {
   }
 
   if (authLoading || !user) {
-    return <main className="min-h-screen bg-[#faf8f5]" />
+    return <main className="min-h-screen bg-page" />
   }
 
   async function cancelBooking(booking) {
@@ -121,51 +123,35 @@ export default function BookingsPage() {
   const lastPaid = bookings.find((b) => b.status === 'paid')
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#fdfbf7] px-6 py-20 text-slate-800 md:px-16 font-sans">
-      {/* Vibrant Light-Theme Ambient Glows */}
-      <div className="pointer-events-none absolute -top-24 left-10 h-[480px] w-[480px] rounded-full bg-gradient-to-tr from-pink-300/45 to-rose-300/40 blur-[120px]" />
-      <div className="pointer-events-none absolute top-1/4 -right-20 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-indigo-200/50 via-sky-200/45 to-teal-100/40 blur-[130px]" />
-      <div className="pointer-events-none absolute bottom-10 left-1/3 h-[420px] w-[420px] rounded-full bg-gradient-to-tr from-amber-200/45 to-orange-200/35 blur-[120px]" />
-
-      <div className="relative z-10 mx-auto max-w-4xl">
-        <Link
-          href="/"
-          className="inline-flex items-center text-xs font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-slate-900"
-        >
-          ← Back to QPIE
-        </Link>
-
-        <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-slate-900/10 pb-6">
-          <div>
-            <h1 className="font-display text-4xl font-black tracking-tight text-slate-900 md:text-5xl">
-              MY TICKETS
-            </h1>
-            <p className="mt-2 text-sm font-medium text-slate-500">
-              Passes registered to <span className="font-semibold text-slate-800">{user.email}</span>
-            </p>
-          </div>
-          <span className="font-mono text-xs font-bold tracking-widest text-rose-500 bg-rose-50 border border-rose-200 px-3 py-1">
-            QPIE TICKET PASS
-          </span>
-        </div>
+    <PageShell tone="solid">
+      <div className="mx-auto max-w-4xl px-6 pb-20 md:px-8">
+        <PageHeader
+          title="My tickets"
+          subtitle={<>Passes registered to <span className="font-semibold text-fg">{user.email}</span></>}
+          right={
+            <span className="rounded-full border border-coral-deep/30 bg-coral/10 px-3 py-1 font-mono text-xs font-bold tracking-widest text-coral-deep">
+              QPIE TICKET PASS
+            </span>
+          }
+        />
 
         {notice && (
-          <p role="status" className="mt-6 border border-indigo-200 bg-indigo-50 p-3 text-sm font-semibold text-indigo-800">
+          <p role="status" className="mt-6 border border-sky-500/30 bg-sky-500/10 p-3 text-sm font-semibold text-sky-700">
             {notice}
           </p>
         )}
 
         <div className="mt-10 space-y-8">
           {loading && (
-            <p className="text-sm font-medium tracking-wide text-slate-500">{bp.ticketsLoadingText}</p>
+            <p className="text-sm font-medium tracking-wide text-fg/60">{bp.ticketsLoadingText}</p>
           )}
 
           {!loading && bookings.length === 0 && (
-            <div className="border-2 border-dashed border-slate-300 bg-white/60 p-12 text-center backdrop-blur-xl shadow-lg shadow-slate-200/40">
-              <p className="text-sm font-medium text-slate-500">{bp.ticketsEmptyText}</p>
+            <div className="border-2 border-dashed border-line/15 bg-white/60 p-12 text-center backdrop-blur-xl shadow-lg shadow-fg/10">
+              <p className="text-sm font-medium text-fg/60">{bp.ticketsEmptyText}</p>
               <Link
                 href="/events"
-                className="mt-6 inline-block bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-600 px-8 py-3 text-xs font-black uppercase tracking-widest text-white shadow-md shadow-pink-500/25 transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                className="mt-6 inline-block bg-coral-deep px-8 py-3 text-xs font-black uppercase tracking-widest text-white shadow-md shadow-fg/10 transition-transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 {bp.ticketsEmptyButton}
               </Link>
@@ -178,19 +164,19 @@ export default function BookingsPage() {
               className="group relative border border-white/80 bg-white/70 shadow-[0_12px_40px_-15px_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-all duration-200 hover:shadow-[0_20px_50px_-15px_rgba(15,23,42,0.14)] hover:bg-white/85"
             >
               {/* Colorful vibrant gradient bar at very top edge */}
-              <div className="h-1.5 w-full bg-gradient-to-r from-rose-400 via-purple-400 via-sky-400 to-emerald-400" />
+              <div className="h-1.5 w-full bg-coral" />
 
               <div className="p-7 md:p-8">
                 {/* Main Event Info */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="max-w-xl">
-                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-indigo-600">
+                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-plum">
                       Admit Pass
                     </span>
-                    <h2 className="mt-1 text-2xl font-black uppercase tracking-tight text-slate-900 group-hover:text-rose-600 transition-colors">
+                    <h2 className="mt-1 text-2xl font-black uppercase tracking-tight text-fg group-hover:text-coral-deep transition-colors">
                       {booking.event?.title || 'Event removed'}
                     </h2>
-                    <p className="mt-1 text-sm font-semibold text-slate-500">
+                    <p className="mt-1 text-sm font-semibold text-fg/60">
                       📍 {booking.event?.venue}
                     </p>
                   </div>
@@ -205,20 +191,20 @@ export default function BookingsPage() {
                 </div>
 
                 {/* Perforated Ticket Stub Divider */}
-                <div className="relative my-6 -mx-7 md:-mx-8 border-t-2 border-dashed border-slate-300/80">
+                <div className="relative my-6 -mx-7 md:-mx-8 border-t-2 border-dashed border-line/15">
                   {/* Left Ticket Notch */}
-                  <div className="absolute -left-3.5 -top-3.5 h-7 w-7 bg-[#fdfbf7] border-r border-slate-300/70" />
+                  <div className="absolute -left-3.5 -top-3.5 h-7 w-7 bg-page border-r border-line/15" />
                   {/* Right Ticket Notch */}
-                  <div className="absolute -right-3.5 -top-3.5 h-7 w-7 bg-[#fdfbf7] border-l border-slate-300/70" />
+                  <div className="absolute -right-3.5 -top-3.5 h-7 w-7 bg-page border-l border-line/15" />
                 </div>
 
                 {/* Bottom Stub / Meta details */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
                   <div>
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-fg/45">
                       Seats
                     </span>
-                    <span className="text-sm font-extrabold uppercase text-slate-800">
+                    <span className="text-sm font-extrabold uppercase text-fg">
                       {booking.seatNumbers?.length
                         ? booking.seatNumbers.join(', ')
                         : `${booking.seats} SEAT${booking.seats > 1 ? 'S' : ''}`}
@@ -226,7 +212,7 @@ export default function BookingsPage() {
                   </div>
 
                   <div>
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-fg/45">
                       Amount Paid
                     </span>
                     <span className="text-sm font-extrabold text-emerald-600 font-mono">
@@ -235,17 +221,17 @@ export default function BookingsPage() {
                   </div>
 
                   <div className="col-span-2 md:text-right">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-fg/45">
                       Ticket Code
                     </span>
-                    <span className="font-mono text-xl font-black tracking-[0.25em] text-rose-500 drop-shadow-sm">
+                    <span className="font-mono text-xl font-black tracking-[0.25em] text-coral-deep drop-shadow-sm">
                       {booking.bookingCode || 'N/A'}
                     </span>
                   </div>
                 </div>
 
                 {booking.status === 'paid' && booking.bookingCode && (
-                  <div className="mt-6 flex flex-wrap items-center gap-5 border-t border-slate-200 pt-6">
+                  <div className="mt-6 flex flex-wrap items-center gap-5 border-t border-line/15 pt-6">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={`/api/v1/bookings/${booking._id}/ticket?format=png`}
@@ -254,7 +240,7 @@ export default function BookingsPage() {
                       height={120}
                       loading="lazy"
                       decoding="async"
-                      className="h-[120px] w-[120px] border border-slate-200 bg-white p-1"
+                      className="h-[120px] w-[120px] border border-line/15 bg-white p-1"
                     />
                     <div className="flex flex-col items-start gap-2">
                       {booking.checkedIn ? (
@@ -262,11 +248,11 @@ export default function BookingsPage() {
                           Entry used
                         </span>
                       ) : (
-                        <p className="text-xs font-medium text-slate-500">{bp.qrNote}</p>
+                        <p className="text-xs font-medium text-fg/60">{bp.qrNote}</p>
                       )}
                       <a
                         href={`/api/v1/bookings/${booking._id}/ticket`}
-                        className="text-xs font-black uppercase tracking-widest text-indigo-600 hover:text-indigo-800"
+                        className="text-xs font-black uppercase tracking-widest text-plum hover:text-sky-700"
                       >
                         Download PDF ticket
                       </a>
@@ -274,7 +260,7 @@ export default function BookingsPage() {
                         <button
                           onClick={() => cancelBooking(booking)}
                           disabled={cancelling === booking._id}
-                          className="text-xs font-black uppercase tracking-widest text-rose-600 hover:text-rose-800 disabled:opacity-40"
+                          className="text-xs font-black uppercase tracking-widest text-coral-deep hover:text-coral-deep disabled:opacity-40"
                         >
                           {cancelling === booking._id ? 'Checking…' : 'Cancel & refund'}
                         </button>
@@ -284,14 +270,14 @@ export default function BookingsPage() {
                 )}
 
                 {booking.status === 'refunded' && booking.refundAmount !== undefined && (
-                  <p className="mt-5 border border-slate-300 bg-slate-50 p-3 text-xs font-semibold text-slate-600">
+                  <p className="mt-5 border border-line/15 bg-fg/[0.03] p-3 text-xs font-semibold text-fg/70">
                     Refunded ₹{booking.refundAmount}
                     {booking.refundAmount < booking.amount ? ` of ₹${booking.amount} (per refund policy)` : ''}.
                   </p>
                 )}
 
                 {booking.status === 'failed' && booking.failureReason && (
-                  <p className="mt-5 border border-rose-300 bg-rose-50/80 p-3 text-xs font-semibold text-rose-700">
+                  <p className="mt-5 border border-coral/40 bg-coral/10 p-3 text-xs font-semibold text-coral-deep">
                     ⚠ {booking.failureReason}
                   </p>
                 )}
@@ -305,7 +291,7 @@ export default function BookingsPage() {
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="border-2 border-slate-900/10 bg-white px-8 py-3 text-xs font-black uppercase tracking-widest text-slate-700 transition-colors hover:border-rose-400 hover:text-rose-600 disabled:opacity-50"
+                className="border-2 border-line/10 bg-white px-8 py-3 text-xs font-black uppercase tracking-widest text-fg/80 transition-colors hover:border-coral/40 hover:text-coral-deep disabled:opacity-50"
               >
                 {loadingMore ? 'Loading…' : `Load more tickets · ${total - bookings.length} left`}
               </button>
@@ -314,7 +300,7 @@ export default function BookingsPage() {
         </div>
 
         {!loading && (
-          <div className="mt-16 border-t-2 border-slate-900/10 pt-10">
+          <div className="mt-16 border-t-2 border-line/10 pt-10">
             <Suggestions
               title={lastPaid ? 'Recommended for you' : 'Popular right now'}
               eventId={lastPaid?.event?._id}
@@ -324,6 +310,6 @@ export default function BookingsPage() {
           </div>
         )}
       </div>
-    </main>
+    </PageShell>
   )
 }

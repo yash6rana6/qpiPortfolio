@@ -30,8 +30,8 @@ const EMPTY_FORM = {
 const LIST_PAGE_SIZE = 8 // events shown per page in the dashboard list
 
 const field =
-  'w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800 placeholder-zinc-400 outline-none transition-all focus:border-[#FF6B5B] focus:bg-white focus:ring-2 focus:ring-[#FF6B5B]/20'
-const labelClass = 'text-xs font-semibold text-zinc-500'
+  'w-full rounded-xl border border-line/15 bg-fg/[0.03] px-4 py-3 text-sm font-medium text-fg placeholder-fg/40 outline-none transition-all focus:border-[#FF6B5B] focus:bg-white focus:ring-2 focus:ring-[#FF6B5B]/20'
+const labelClass = 'text-xs font-semibold text-fg/60'
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth()
@@ -80,18 +80,18 @@ export default function AdminPage() {
   }, [user, authLoading, router, loadEvents])
 
   if (authLoading || !user) {
-    return <main className="min-h-screen bg-[#FFFDF9]" />
+    return <main className="min-h-screen bg-page" />
   }
 
   if (user.role !== 'admin') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFFDF9] px-6 text-zinc-800">
+      <main className="flex min-h-screen items-center justify-center bg-page px-6 text-fg">
         <div className="max-w-md text-center">
-          <h1 className="font-display text-3xl font-black text-zinc-900">This area is for organisers</h1>
-          <p className="mt-3 text-sm text-zinc-500">
+          <h1 className="font-display text-3xl font-black text-fg">This area is for organisers</h1>
+          <p className="mt-3 text-sm text-fg/60">
             Your account doesn&apos;t have admin access. If that&apos;s wrong, ask an existing admin to upgrade it.
           </p>
-          <Link href="/" className="mt-8 inline-block rounded-xl bg-[#FF6B5B] px-6 py-3 text-sm font-bold text-white">
+          <Link href="/" className="mt-8 inline-block rounded-xl bg-coral-deep px-6 py-3 text-sm font-bold text-white">
             Back to QPIE
           </Link>
         </div>
@@ -199,60 +199,60 @@ export default function AdminPage() {
   const pageEvents = events.slice((currentPage - 1) * LIST_PAGE_SIZE, currentPage * LIST_PAGE_SIZE)
 
   return (
-    <main className="min-h-screen w-full bg-[#FFFDF9] px-6 py-12 text-zinc-800 md:px-16">
+    <main className="min-h-screen w-full bg-page px-6 py-12 text-fg md:px-16">
       <div className="flex items-center justify-between">
-        <Link href="/" className="text-xs font-semibold text-zinc-500 transition-colors hover:text-[#FF6B5B]">
+        <Link href="/" className="text-xs font-semibold text-fg/60 transition-colors hover:text-[#FF6B5B]">
           ← Back to QPIE
         </Link>
-        <span className="text-xs font-medium text-zinc-500">
+        <span className="text-xs font-medium text-fg/60">
           {user.name} · organiser
         </span>
       </div>
 
-      <div className="mt-6 border-b border-orange-100 pb-6">
-        <h1 className="font-display text-4xl font-black text-zinc-900 md:text-5xl">Event dashboard</h1>
-        <p className="mt-2 text-sm text-zinc-500">
+      <div className="mt-6 border-b border-sand-deep pb-6">
+        <h1 className="font-display text-4xl font-black text-fg md:text-5xl">Event dashboard</h1>
+        <p className="mt-2 text-sm text-fg/60">
           Everything you publish here goes live on the site and opens for booking.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/admin/analytics" className="rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white">
+          <Link href="/admin/analytics" className="rounded-xl bg-fg px-5 py-2.5 text-sm font-bold text-white">
             Sales &amp; bookings
           </Link>
-          <Link href="/admin/media" className="rounded-xl bg-[#FF6B5B] px-5 py-2.5 text-sm font-bold text-white">
+          <Link href="/admin/media" className="rounded-xl bg-coral-deep px-5 py-2.5 text-sm font-bold text-white">
             Media library
           </Link>
-          <Link href="/admin/site" className="rounded-xl bg-[#4169E1] px-5 py-2.5 text-sm font-bold text-white">
+          <Link href="/admin/site" className="rounded-xl bg-plum px-5 py-2.5 text-sm font-bold text-white">
             Site content
           </Link>
-          <Link href="/admin/scan" className="rounded-xl border border-zinc-300 px-5 py-2.5 text-sm font-bold text-zinc-800">
+          <Link href="/admin/scan" className="rounded-xl border border-line/15 px-5 py-2.5 text-sm font-bold text-fg">
             Check-in scanner
           </Link>
         </div>
       </div>
 
       {error && (
-        <p role="alert" className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <p role="alert" className="mt-6 rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm font-medium text-coral-deep">
           {error}
         </p>
       )}
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-4">
-          <h2 className="font-display text-sm font-black text-zinc-400">
+          <h2 className="font-display text-sm font-black text-fg/45">
             Events ({events.length})
           </h2>
 
-          {loading && <p className="text-sm text-zinc-400">Loading…</p>}
+          {loading && <p className="text-sm text-fg/45">Loading…</p>}
 
           {!loading && loadError && (
-            <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm font-medium text-rose-700">
+            <div role="alert" className="rounded-2xl border border-coral/40 bg-coral/10 p-6 text-sm font-medium text-coral-deep">
               {loadError}{' '}
               <button type="button" onClick={loadEvents} className="font-bold underline">Try again</button>
             </div>
           )}
 
           {!loading && !loadError && events.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-orange-200 p-12 text-center text-sm font-medium text-zinc-400">
+            <div className="rounded-2xl border border-dashed border-sand-deep p-12 text-center text-sm font-medium text-fg/45">
               No events yet. Create your first one on the right.
             </div>
           )}
@@ -261,23 +261,23 @@ export default function AdminPage() {
             {pageEvents.map((event) => (
               <div
                 key={event._id}
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm transition-all duration-200 hover:border-orange-300 hover:shadow-md"
+                className="group flex items-center justify-between gap-4 rounded-2xl border border-sand-deep bg-white p-5 shadow-sm transition-all duration-200 hover:border-mango/50 hover:shadow-md"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2">
                     <span
                       className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                         { pink: 'bg-pink-500', cyan: 'bg-cyan-500', amber: 'bg-amber-500', lime: 'bg-lime-500' }[event.accentColor] ||
-                        'bg-[#FF6B5B]'
+                        'bg-coral-deep'
                       }`}
                     />
-                    <p className="truncate font-display text-base font-extrabold text-zinc-900">
+                    <p className="truncate font-display text-base font-extrabold text-fg">
                       {event.title}
                     </p>
                   </div>
-                  <p className="truncate text-xs font-medium text-zinc-500">{event.venue}</p>
-                  <p className="text-xs text-zinc-400">
-                    <span className="mr-1.5 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-black uppercase text-zinc-600">
+                  <p className="truncate text-xs font-medium text-fg/60">{event.venue}</p>
+                  <p className="text-xs text-fg/45">
+                    <span className="mr-1.5 rounded-full bg-fg/5 px-2 py-0.5 text-[10px] font-black uppercase text-fg/70">
                       {(event.seating || (hasSeatMap(event) ? 'seated' : 'general')) === 'seated' ? 'Seated' : 'Unseated'}
                     </span>
                     ₹{event.pricePerSeat} · {event.availableSeats}/{event.totalSeats}{' '}
@@ -289,13 +289,13 @@ export default function AdminPage() {
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     onClick={() => startEdit(event)}
-                    className="rounded-xl border border-orange-200 bg-orange-50/50 px-4 py-2 text-xs font-bold text-orange-600 transition-all hover:bg-orange-100 active:scale-95"
+                    className="rounded-xl border border-sand-deep bg-sand/50 px-4 py-2 text-xs font-bold text-coral-deep transition-all hover:bg-sand-deep active:scale-95"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(event._id)}
-                    className="rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-2 text-xs font-bold text-rose-600 transition-all hover:bg-rose-100 active:scale-95"
+                    className="rounded-xl border border-coral/40 bg-coral/10 px-4 py-2 text-xs font-bold text-coral-deep transition-all hover:bg-coral/10 active:scale-95"
                   >
                     Delete
                   </button>
@@ -310,18 +310,18 @@ export default function AdminPage() {
                 type="button"
                 onClick={() => setListPage(currentPage - 1)}
                 disabled={currentPage <= 1}
-                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-600 transition-colors hover:bg-zinc-100 disabled:opacity-40"
+                className="rounded-xl border border-line/15 bg-white px-4 py-2 text-xs font-bold text-fg/70 transition-colors hover:bg-fg/5 disabled:opacity-40"
               >
                 ← Previous
               </button>
-              <span className="text-xs font-medium text-zinc-500">
+              <span className="text-xs font-medium text-fg/60">
                 Page {currentPage} of {listPages}
               </span>
               <button
                 type="button"
                 onClick={() => setListPage(currentPage + 1)}
                 disabled={currentPage >= listPages}
-                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-600 transition-colors hover:bg-zinc-100 disabled:opacity-40"
+                className="rounded-xl border border-line/15 bg-white px-4 py-2 text-xs font-bold text-fg/70 transition-colors hover:bg-fg/5 disabled:opacity-40"
               >
                 Next →
               </button>
@@ -329,8 +329,8 @@ export default function AdminPage() {
           )}
         </div>
 
-        <div className="rounded-3xl border border-orange-100 bg-white p-8 shadow-xl shadow-orange-500/5">
-          <h2 className="font-display text-xl font-black text-zinc-900">
+        <div className="rounded-3xl border border-sand-deep bg-white p-8 shadow-xl shadow-fg/5">
+          <h2 className="font-display text-xl font-black text-fg">
             {editingId ? 'Edit event' : 'Create event'}
           </h2>
 
@@ -380,23 +380,23 @@ export default function AdminPage() {
                       aria-pressed={form.seating === value}
                       className={`rounded-xl border px-4 py-3 text-left transition-all ${
                         form.seating === value
-                          ? 'border-[#FF6B5B] bg-[#FF6B5B]/10 ring-2 ring-[#FF6B5B]/20'
-                          : 'border-zinc-200 bg-zinc-50 hover:border-orange-300'
+                          ? 'border-[#FF6B5B] bg-coral-deep/10 ring-2 ring-[#FF6B5B]/20'
+                          : 'border-line/15 bg-fg/[0.03] hover:border-mango/50'
                       }`}
                     >
-                      <span className="block text-sm font-extrabold text-zinc-900">{title}</span>
-                      <span className="mt-0.5 block text-xs text-zinc-500">{hint}</span>
+                      <span className="block text-sm font-extrabold text-fg">{title}</span>
+                      <span className="mt-0.5 block text-xs text-fg/60">{hint}</span>
                     </button>
                   ))}
                 </div>
                 {form.seating === 'seated' && Number(form.totalSeats) > 0 && (
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-fg/45">
                     Seat map: {SEATS_PER_ROW} seats per row → {Math.ceil(Number(form.totalSeats) / SEATS_PER_ROW)} rows
                     (max {SEAT_MAP_LIMIT} seats).
                   </p>
                 )}
                 {editingId && (
-                  <p className="text-xs text-zinc-400">Seating type can&apos;t be changed once tickets are sold.</p>
+                  <p className="text-xs text-fg/45">Seating type can&apos;t be changed once tickets are sold.</p>
                 )}
               </div>
 
@@ -457,12 +457,12 @@ export default function AdminPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-6 pt-1">
-              <label className="flex items-center gap-2 text-sm font-medium text-zinc-600">
+              <label className="flex items-center gap-2 text-sm font-medium text-fg/70">
                 <input type="checkbox" checked={form.isRecent} onChange={(e) => setForm({ ...form, isRecent: e.target.checked })} className="h-4 w-4 accent-[#FF6B5B]" />
                 Show in Recent Events
               </label>
 
-              <label className="flex items-center gap-2 text-sm font-medium text-zinc-600">
+              <label className="flex items-center gap-2 text-sm font-medium text-fg/70">
                 <input type="checkbox" checked={form.status === 'published'} onChange={(e) => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })} className="h-4 w-4 accent-[#FF6B5B]" />
                 Published
               </label>
@@ -472,7 +472,7 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 rounded-xl bg-[#FF6B5B] py-3.5 text-sm font-black text-white shadow-lg shadow-[#FF6B5B]/30 transition-all hover:bg-[#e85446] active:scale-95 disabled:opacity-50"
+                className="flex-1 rounded-xl bg-coral-deep py-3.5 text-sm font-black text-white shadow-lg shadow-[#FF6B5B]/30 transition-all hover:bg-[#e85446] active:scale-95 disabled:opacity-50"
               >
                 {saving ? 'Saving…' : editingId ? 'Update event' : 'Publish event'}
               </button>
@@ -481,7 +481,7 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-xl border border-zinc-200 bg-zinc-100 px-6 py-3.5 text-sm font-bold text-zinc-600 transition-colors hover:bg-zinc-200"
+                  className="rounded-xl border border-line/15 bg-fg/5 px-6 py-3.5 text-sm font-bold text-fg/70 transition-colors hover:bg-fg/10"
                 >
                   Cancel
                 </button>

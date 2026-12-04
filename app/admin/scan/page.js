@@ -10,8 +10,8 @@ const RESULT_STYLE = {
   ok: { bg: 'bg-emerald-600', title: 'ENTRY OK' },
   already: { bg: 'bg-amber-500', title: 'ALREADY USED' },
   wrong_event: { bg: 'bg-amber-500', title: 'WRONG EVENT' },
-  not_valid: { bg: 'bg-rose-600', title: 'NOT VALID' },
-  invalid: { bg: 'bg-rose-600', title: 'UNKNOWN CODE' }
+  not_valid: { bg: 'bg-coral-deep', title: 'NOT VALID' },
+  invalid: { bg: 'bg-coral-deep', title: 'UNKNOWN CODE' }
 }
 
 const SAME_CODE_COOLDOWN_MS = 4000
@@ -127,13 +127,13 @@ export default function ScanPage() {
     }
   }, [cameraOn, isAdmin, submit])
 
-  if (authLoading || !user) return <main className="min-h-screen bg-[#FFFDF9]" />
+  if (authLoading || !user) return <main className="min-h-screen bg-page" />
   if (!isAdmin) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFFDF9] px-6 text-center text-zinc-800">
+      <main className="flex min-h-screen items-center justify-center bg-page px-6 text-center text-fg">
         <div>
           <h1 className="font-display text-3xl font-black">Organisers only</h1>
-          <Link href="/" className="mt-6 inline-block rounded-xl bg-[#FF6B5B] px-6 py-3 text-sm font-bold text-white">
+          <Link href="/" className="mt-6 inline-block rounded-xl bg-coral-deep px-6 py-3 text-sm font-bold text-white">
             Back to QPIE
           </Link>
         </div>
@@ -144,23 +144,23 @@ export default function ScanPage() {
   const style = result ? RESULT_STYLE[result.result] || RESULT_STYLE.invalid : null
 
   return (
-    <main className="min-h-screen bg-[#FFFDF9] px-4 py-8 text-zinc-800 md:px-16">
+    <main className="min-h-screen bg-page px-4 py-8 text-fg md:px-16">
       <div className="mx-auto max-w-xl">
-        <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+        <div className="flex items-center justify-between text-xs font-semibold text-fg/60">
           <Link href="/admin" className="hover:text-[#FF6B5B]">← Dashboard</Link>
           <Link href="/admin/analytics" className="hover:text-[#FF6B5B]">Analytics</Link>
         </div>
 
-        <h1 className="mt-4 font-display text-4xl font-black text-zinc-900">Check-in scanner</h1>
+        <h1 className="mt-4 font-display text-4xl font-black text-fg">Check-in scanner</h1>
 
-        <label className="mt-6 block text-xs font-semibold text-zinc-500" htmlFor="scan-event">
+        <label className="mt-6 block text-xs font-semibold text-fg/60" htmlFor="scan-event">
           Event gate (optional — rejects tickets for other shows)
         </label>
         <select
           id="scan-event"
           value={eventId}
           onChange={(e) => setEventId(e.target.value)}
-          className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium"
+          className="mt-1 w-full rounded-xl border border-line/15 bg-fg/[0.03] px-4 py-3 text-sm font-medium"
         >
           <option value="">Any event</option>
           {events.map((ev) => (
@@ -168,21 +168,21 @@ export default function ScanPage() {
           ))}
         </select>
 
-        <div className="mt-5 overflow-hidden rounded-2xl bg-zinc-900">
+        <div className="mt-5 overflow-hidden rounded-2xl bg-fg">
           {cameraOn ? (
             <video ref={videoRef} playsInline muted className="aspect-square w-full object-cover" />
           ) : (
-            <div className="flex aspect-square w-full items-center justify-center text-sm text-zinc-400">Camera is off</div>
+            <div className="flex aspect-square w-full items-center justify-center text-sm text-fg/45">Camera is off</div>
           )}
           <canvas ref={canvasRef} className="hidden" />
         </div>
         <button
           onClick={() => setCameraOn((v) => !v)}
-          className="mt-3 w-full rounded-xl bg-[#FF6B5B] py-3 text-sm font-bold uppercase tracking-wide text-white"
+          className="mt-3 w-full rounded-xl bg-coral-deep py-3 text-sm font-bold uppercase tracking-wide text-white"
         >
           {cameraOn ? 'Stop camera' : 'Start camera'}
         </button>
-        {cameraError && <p role="alert" className="mt-3 text-sm font-medium text-rose-600">{cameraError}</p>}
+        {cameraError && <p role="alert" className="mt-3 text-sm font-medium text-coral-deep">{cameraError}</p>}
 
         <form
           onSubmit={(e) => {
@@ -198,16 +198,16 @@ export default function ScanPage() {
             onChange={(e) => setManual(e.target.value)}
             placeholder="Type ticket code, e.g. QP1A2B3C4D"
             autoCapitalize="characters"
-            className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 font-mono text-sm uppercase"
+            className="min-w-0 flex-1 rounded-xl border border-line/15 bg-fg/[0.03] px-4 py-3 font-mono text-sm uppercase"
           />
-          <button className="rounded-xl bg-zinc-900 px-5 text-sm font-bold text-white">Check</button>
+          <button className="rounded-xl bg-fg px-5 text-sm font-bold text-white">Check</button>
         </form>
 
         {result && (
           <div
             role="status"
             aria-live="assertive"
-            className={`mt-6 rounded-2xl p-6 text-white ${result.result === 'error' ? 'bg-rose-600' : style.bg}`}
+            className={`mt-6 rounded-2xl p-6 text-white ${result.result === 'error' ? 'bg-coral-deep' : style.bg}`}
           >
             <p className="font-display text-3xl font-black">{result.result === 'error' ? 'ERROR' : style.title}</p>
             {result.result === 'error' && <p className="mt-2 text-sm">{result.message}</p>}
@@ -242,12 +242,12 @@ export default function ScanPage() {
 
         {history.length > 0 && (
           <div className="mt-8">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Recent scans</h2>
-            <ul className="mt-2 divide-y divide-zinc-100 rounded-2xl border border-zinc-100 bg-white">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-fg/45">Recent scans</h2>
+            <ul className="mt-2 divide-y divide-line/5 rounded-2xl border border-line/5 bg-white">
               {history.map((h, i) => (
                 <li key={i} className="flex items-center justify-between px-4 py-2.5 text-sm">
                   <span className="font-mono font-semibold">{h.bookingCode || h.code}</span>
-                  <span className={h.result === 'ok' ? 'font-bold text-emerald-600' : 'font-bold text-rose-600'}>
+                  <span className={h.result === 'ok' ? 'font-bold text-emerald-600' : 'font-bold text-coral-deep'}>
                     {(RESULT_STYLE[h.result] || RESULT_STYLE.invalid).title}
                   </span>
                 </li>

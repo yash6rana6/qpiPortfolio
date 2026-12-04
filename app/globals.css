@@ -2,10 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* LIGHT (default): public pages that sit on sand, booking, bookings, admin */
+  --page-rgb: 255 246 232;     /* sand */
+  --surface-rgb: 255 255 255;
+  --fg-rgb: 43 27 18;          /* ink */
+  --line-rgb: 43 27 18;        /* use as border-line/10 */
+  --accent-rgb: 255 107 91;    /* coral */
+  --radius-card: 1rem;
+}
+
+/* NOIR: wrap a page in .theme-noir to flip every token above */
+.theme-noir {
+  --page-rgb: 5 5 5;
+  --surface-rgb: 11 11 11;
+  --fg-rgb: 244 244 242;
+  --line-rgb: 255 255 255;
+  --accent-rgb: 242 194 48;    /* cine amber */
+}
+
 html, body {
   background-color: #FFF6E8;
   overscroll-behavior: none;
 }
+
+/* Cormorant has old-style numerals by default: force lining so prices / seats read properly */
+.font-display { font-variant-numeric: lining-nums; }
 
 * {
   scrollbar-width: thin;

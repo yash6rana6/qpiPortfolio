@@ -8,10 +8,10 @@ import MediaField from '../../../components/admin/MediaField.jsx'
 import { SCHEMA, DEFAULTS, blankItem } from '../../../lib/siteContent.js'
 
 const input =
-  'w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800 placeholder-zinc-400 outline-none transition-all focus:border-[#FF6B5B] focus:bg-white focus:ring-2 focus:ring-[#FF6B5B]/20'
-const labelCls = 'text-xs font-semibold text-zinc-500'
+  'w-full rounded-xl border border-line/15 bg-fg/[0.03] px-4 py-3 text-sm font-medium text-fg placeholder-fg/40 outline-none transition-all focus:border-[#FF6B5B] focus:bg-white focus:ring-2 focus:ring-[#FF6B5B]/20'
+const labelCls = 'text-xs font-semibold text-fg/60'
 const smallBtn =
-  'rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-bold text-zinc-600 hover:bg-zinc-100 disabled:opacity-30'
+  'rounded-lg border border-line/15 px-2.5 py-1 text-xs font-bold text-fg/70 hover:bg-fg/5 disabled:opacity-30'
 
 const clone = (v) => JSON.parse(JSON.stringify(v))
 
@@ -29,9 +29,9 @@ function FieldEditor({ field, value, onChange, id }) {
 
   if (type === 'bool') {
     return (
-      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line/15 bg-fg/[0.03] px-4 py-3">
         <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#FF6B5B]" />
-        <span className="text-sm font-semibold text-zinc-700">{label}</span>
+        <span className="text-sm font-semibold text-fg/80">{label}</span>
       </label>
     )
   }
@@ -45,7 +45,7 @@ function FieldEditor({ field, value, onChange, id }) {
             type="color"
             value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'}
             onChange={(e) => onChange(e.target.value)}
-            className="h-11 w-14 cursor-pointer rounded-lg border border-zinc-200 bg-white p-1"
+            className="h-11 w-14 cursor-pointer rounded-lg border border-line/15 bg-white p-1"
             aria-label={label}
           />
           <input id={id} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="#RRGGBB" className={input} maxLength={7} />
@@ -100,9 +100,9 @@ function FieldEditor({ field, value, onChange, id }) {
       <div className="space-y-3">
         <span className={labelCls}>{label}</span>
         {items.map((item, i) => (
-          <div key={i} className="rounded-2xl border border-zinc-200 bg-white p-4">
+          <div key={i} className="rounded-2xl border border-line/15 bg-white p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-xs font-black uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-black uppercase tracking-wider text-fg/45">
                 {String(i + 1).padStart(2, '0')} · {item[field.itemTitle] || 'Untitled'}
               </span>
               <div className="flex gap-2">
@@ -241,24 +241,24 @@ export default function SiteContentAdminPage() {
     }
   }
 
-  if (authLoading || !user) return <main className="min-h-screen bg-[#FFFDF9]" />
+  if (authLoading || !user) return <main className="min-h-screen bg-page" />
 
   if (user.role !== 'admin') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFFDF9] px-6 text-zinc-800">
+      <main className="flex min-h-screen items-center justify-center bg-page px-6 text-fg">
         <p className="font-display text-2xl font-black">This area is for organisers</p>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#FFFDF9] px-4 py-24 text-zinc-800 md:px-10">
+    <main className="min-h-screen bg-page px-4 py-24 text-fg md:px-10">
       <div className="mx-auto max-w-7xl">
-        <Link href="/admin" className="text-sm font-semibold text-zinc-500 hover:text-zinc-900">
+        <Link href="/admin" className="text-sm font-semibold text-fg/60 hover:text-fg">
           ← Event dashboard
         </Link>
-        <h1 className="mt-2 font-display text-4xl font-black text-zinc-900 md:text-5xl">Site content</h1>
-        <p className="mt-2 max-w-2xl text-sm text-zinc-500">
+        <h1 className="mt-2 font-display text-4xl font-black text-fg md:text-5xl">Site content</h1>
+        <p className="mt-2 max-w-2xl text-sm text-fg/60">
           Change text, photos, colours, links and which sections show, across the whole website. Each section saves on its
           own and goes live straight away.
         </p>
@@ -271,18 +271,18 @@ export default function SiteContentAdminPage() {
             {SCHEMA.map((s, idx) => (
               <Fragment key={s.key}>
                 {(idx === 0 || SCHEMA[idx - 1].group !== s.group) && (
-                  <p className="hidden px-1 pt-3 text-[11px] font-black uppercase tracking-widest text-zinc-400 first:pt-0 lg:block">{s.group}</p>
+                  <p className="hidden px-1 pt-3 text-[11px] font-black uppercase tracking-widest text-fg/45 first:pt-0 lg:block">{s.group}</p>
                 )}
               <button
                 type="button"
                 onClick={() => switchSection(s.key)}
                 className={`flex shrink-0 items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-bold transition-colors ${
-                  active === s.key ? 'bg-zinc-900 text-white' : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
+                  active === s.key ? 'bg-fg text-white' : 'border border-line/15 bg-white text-fg/80 hover:bg-fg/5'
                 }`}
               >
                 <span>{s.label}</span>
                 {customised.includes(s.key) && (
-                  <span className="h-2 w-2 rounded-full bg-[#FF6B5B]" title="Customised from the dashboard" />
+                  <span className="h-2 w-2 rounded-full bg-coral-deep" title="Customised from the dashboard" />
                 )}
               </button>
               </Fragment>
@@ -290,21 +290,21 @@ export default function SiteContentAdminPage() {
           </nav>
 
           {/* editor */}
-          <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm md:p-8">
+          <section className="rounded-3xl border border-line/15 bg-white p-5 shadow-sm md:p-8">
             {!draft ? (
-              <p className="text-sm text-zinc-500">Loading…</p>
+              <p className="text-sm text-fg/60">Loading…</p>
             ) : (
               <>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-2xl font-black text-zinc-900">{section.label}</h2>
-                    <p className="mt-1 text-sm text-zinc-500">{section.hint}</p>
+                    <h2 className="font-display text-2xl font-black text-fg">{section.label}</h2>
+                    <p className="mt-1 text-sm text-fg/60">{section.hint}</p>
                   </div>
                   <a
                     href={section.path}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-xl border border-zinc-300 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-xl border border-line/15 px-4 py-2 text-xs font-bold text-fg/80 hover:bg-fg/5"
                   >
                     View page ↗
                   </a>
@@ -314,12 +314,12 @@ export default function SiteContentAdminPage() {
                   <Fields fields={section.fields} value={draft} onChange={setDraft} idPrefix={`f-${active}`} />
                 </div>
 
-                <div className="sticky bottom-0 -mx-5 mt-8 flex flex-wrap items-center gap-3 border-t border-zinc-100 bg-white/95 px-5 py-4 backdrop-blur md:-mx-8 md:px-8">
+                <div className="sticky bottom-0 -mx-5 mt-8 flex flex-wrap items-center gap-3 border-t border-line/5 bg-white/95 px-5 py-4 backdrop-blur md:-mx-8 md:px-8">
                   <button
                     type="button"
                     disabled={saving || !dirty}
                     onClick={() => save(false)}
-                    className="rounded-xl bg-[#FF6B5B] px-6 py-3 text-sm font-bold text-white transition-opacity disabled:opacity-40"
+                    className="rounded-xl bg-coral-deep px-6 py-3 text-sm font-bold text-white transition-opacity disabled:opacity-40"
                   >
                     {saving ? 'Saving…' : 'Save section'}
                   </button>
@@ -327,7 +327,7 @@ export default function SiteContentAdminPage() {
                     type="button"
                     disabled={saving || !dirty}
                     onClick={() => setDraft(clone(content[active]))}
-                    className="rounded-xl border border-zinc-300 px-5 py-3 text-sm font-bold text-zinc-700 disabled:opacity-40"
+                    className="rounded-xl border border-line/15 px-5 py-3 text-sm font-bold text-fg/80 disabled:opacity-40"
                   >
                     Discard edits
                   </button>
@@ -335,7 +335,7 @@ export default function SiteContentAdminPage() {
                     type="button"
                     disabled={saving || !customised.includes(active)}
                     onClick={() => save(true)}
-                    className="ml-auto rounded-xl px-4 py-3 text-xs font-bold text-zinc-500 hover:text-red-600 disabled:opacity-40"
+                    className="ml-auto rounded-xl px-4 py-3 text-xs font-bold text-fg/60 hover:text-red-600 disabled:opacity-40"
                   >
                     Reset to default
                   </button>

@@ -20,11 +20,22 @@ module.exports = {
         palm: '#1FAE8E',
         papaya: '#FF9F1C',
         ink: '#2B1B12',
-        plum: '#3D1A5B'
+        plum: '#3D1A5B',
+        'coral-deep': '#E0483A', // readable-on-white variant of coral (text / solid buttons)
+
+        // Semantic tokens (values live in globals.css as RGB channels, so opacity works: bg-surface/80)
+        page: 'rgb(var(--page-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+        fg: 'rgb(var(--fg-rgb) / <alpha-value>)',
+        line: 'rgb(var(--line-rgb) / <alpha-value>)',
+        accent: 'rgb(var(--accent-rgb) / <alpha-value>)'
       },
       fontFamily: {
-        display: ['"Neue Montreal"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
-        body: ['Inter', '"Helvetica Neue"', 'Arial', 'sans-serif']
+        // all three are loaded via next/font in app/layout.js (Neue Montreal was never loaded)
+        display: ['var(--font-cormorant)', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        body: ['var(--font-inter)', 'Inter', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        sans: ['var(--font-inter)', 'Inter', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        mono: ['var(--font-jetbrains)', '"JetBrains Mono"', 'ui-monospace', 'monospace']
       },
       transitionTimingFunction: {
         spring: 'cubic-bezier(0.16, 1, 0.3, 1)'
