@@ -218,6 +218,9 @@ export default function AdminPage() {
           <Link href="/admin/analytics" className="rounded-xl bg-fg px-5 py-2.5 text-sm font-bold text-white">
             Sales &amp; bookings
           </Link>
+          <Link href="/admin/talent" className="rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white">
+            Talent Hunt
+          </Link>
           <Link href="/admin/media" className="rounded-xl bg-coral-deep px-5 py-2.5 text-sm font-bold text-white">
             Media library
           </Link>

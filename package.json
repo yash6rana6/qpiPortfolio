@@ -11,6 +11,7 @@
     "test:concurrency": "node scripts/test-concurrency.js"
   },
   "dependencies": {
+    "@imagekit/next": "^2.1.6",
     "bcryptjs": "^2.4.3",
     "bullmq": "^6.3.11",
     "google-auth-library": "^9.14.1",

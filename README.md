@@ -38,6 +38,7 @@ Optional features (each one hides itself or falls back if the key is missing):
 | `SMTP_USER` / `SMTP_PASS` (+ `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`) | OTP / reset-password / ticket / refund emails (Gmail app password works) |
 | `GOOGLE_CLIENT_ID` + `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | "Sign in with Google" (same ID in both) |
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` (+ `CLOUDINARY_ROOT_FOLDER`) | Admin media library for posters and videos |
+| `IMAGEKIT_PUBLIC_KEY` / `IMAGEKIT_PRIVATE_KEY` / `IMAGEKIT_URL_ENDPOINT` (+ `IMAGEKIT_ROOT_FOLDER`) | Talent Hunt photo and reel uploads (private files) |
 | `GNEWS_API_KEY` (+ `NEWS_CACHE_SECONDS`) | Lucknow news section on home (gnews.io, 100 req/day free) |
 | `ALLOWED_ORIGIN` | Origin allowed to call `/api/v1` from outside (read at **build** time) |
 
@@ -55,6 +56,8 @@ Tuning knobs (all have defaults): `SEAT_HOLD_SECONDS` (300), `WORKER_CONCURRENCY
 | `/bookings` | signed in | Your tickets (QR + PDF), cancel with refund |
 | `/recent` | public | Recent-events archive |
 | `/album`, `/about`, `/collab` | public | Photo album book, company story / team, collaboration page |
+| `/talent` | public to read, verified sign-in to apply | Talent Hunt: details, 4 photos + 1 reel, entry fee via Razorpay |
+| `/admin/talent` | admin | Talent applications: review, shortlist, CSV |
 | `/login` | public | Email + password, Google, forgot / reset password, email OTP verification |
 | `/admin` | admin | Create, edit, delete shows (city, seating, price, drafts) |
 | `/admin/scan` | admin | QR check-in scanner (camera) |
